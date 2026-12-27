@@ -1,4 +1,4 @@
-import { Array as Arr, Deferred, Effect, Fiber, Queue, Schema } from "effect";
+import { Array as Arr, Deferred, Effect, Fiber, Predicate, Queue, Schema } from "effect";
 import type { Console, Scope } from "effect";
 import { exitCodeAfter, exitCodeOf, verbLayers } from "./command-line.ts";
 import type { CommandLineNeeds } from "./command-line.ts";
@@ -31,6 +31,7 @@ interface StartedRunner {
   readonly stdoutLines: (count: number) => Effect.Effect<readonly unknown[]>;
   readonly stderrLines: (count: number) => Effect.Effect<readonly unknown[]>;
   readonly stop: Effect.Effect<void>;
+  readonly wakeCommandLines: Effect.Effect<readonly unknown[]>;
 }
 
 const SESSION_ID_PLACEHOLDER = "{session-id}";
@@ -63,6 +64,10 @@ function waitingOn(printed: Effect.Effect<unknown>) {
     };
 }
 
+function isWakeCommandLine(line: unknown): boolean {
+  return Predicate.hasProperty(line, "wakeCommand");
+}
+
 interface RunnerStart {
   readonly args: readonly string[];
   readonly env: Readonly<Record<string, string>>;
@@ -78,12 +83,17 @@ function startRunnerWith({
     const first = yield* Deferred.make<unknown>();
     const printed = yield* Queue.unbounded<number>();
     const logged: unknown[] = [];
-    const errored: unknown[] = [];
+    const [errored, wakeCommandLines]: readonly [unknown[], unknown[]] = [[], []];
     const console: Console.Console = {
       ...output,
       error: (...line: readonly unknown[]): void => {
         output.error(...line);
-        Queue.offerUnsafe(printed, errored.push(lineOf(line)));
+        const said = lineOf(line);
+        if (isWakeCommandLine(said)) {
+          wakeCommandLines.push(said);
+          return;
+        }
+        Queue.offerUnsafe(printed, errored.push(said));
         Deferred.doneUnsafe(first, Effect.succeed(errored[FIRST]));
       },
       log: (...line: readonly unknown[]): void => {
@@ -101,6 +111,7 @@ function startRunnerWith({
       stdoutLines: until(logged),
       stdoutNow: Effect.sync(() => [...logged]),
       stop: Fiber.interrupt(running),
+      wakeCommandLines: Effect.sync(() => [...wakeCommandLines]),
     };
   });
 }

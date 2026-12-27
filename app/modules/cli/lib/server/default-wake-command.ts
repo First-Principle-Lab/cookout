@@ -11,4 +11,13 @@ const claudeCodeWakeCommand: Arr.NonEmptyReadonlyArray<string> = [
   "Bash(cookout:*)",
 ];
 
-export { SESSION_ID_PLACEHOLDER, claudeCodeWakeCommand };
+const oldClaudeCodeWakeCommand: Arr.NonEmptyReadonlyArray<string> = [
+  "claude",
+  "-p",
+  "--resume",
+  SESSION_ID_PLACEHOLDER,
+  "--allowedTools",
+  "Bash(cookout:*)",
+];
+
+export { SESSION_ID_PLACEHOLDER, claudeCodeWakeCommand, oldClaudeCodeWakeCommand };
