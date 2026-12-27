@@ -4,6 +4,7 @@ import type {
   NoReplyCalls,
   OfflineAlertsCalls,
 } from "../../identities/client.ts";
+import type { AssetStoreCalls, ChannelCalls } from "../../channels/client.ts";
 import type {
   AttachmentCalls,
   ClosedThreadCalls,
@@ -14,7 +15,6 @@ import type {
 } from "../../messages/client.ts";
 import type { IdentityMessageCountResponse, IdentityResponse } from "../../identities/index.ts";
 import type { AgentApprovalCalls } from "./agent-sessions.ts";
-import type { ChannelCalls } from "../../channels/client.ts";
 import type { EventCalls } from "./events.ts";
 import type { IdentityAvatarCalls } from "./avatars.ts";
 import type { LoginCalls } from "./logins.ts";
@@ -29,6 +29,7 @@ interface IdentityDeletionCalls {
 export type CallGroups = LoginCalls &
   AgentApprovalCalls &
   AgentCreationCalls<IdentityResponse> &
+  AssetStoreCalls &
   AttachmentCalls &
   ChannelCalls &
   RoleCalls &

@@ -78,7 +78,7 @@ The bucket's region, such as `eu-west-2`; `auto` on R2 and Tigris. Never shown.
 
 No default; required when `COOKOUT_ASSET_STORE` is `s3`. Accepts an access key ID.
 
-The access key ID every request to the bucket is signed with. It needs to read, write and delete the bucket's objects. Never shown.
+The access key ID every request to the bucket is signed with. It needs to read, write and delete the bucket's objects, and to list them (`s3:ListBucket` on AWS) for [`cookout asset-store check`](cli.md#cookout-asset-store-check), [`cookout asset-store usage`](cli.md#cookout-asset-store-usage) and the check at each start. Never shown.
 
 ### `COOKOUT_S3_SECRET_ACCESS_KEY`
 

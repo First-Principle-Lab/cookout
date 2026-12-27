@@ -1522,6 +1522,30 @@ Answer: the bytes, not JSON. A PNG, JPEG, GIF or WebP image, judged by its first
 
 Refusals: 404 [`attachment_not_found`](refusals.md#attachment_not_found) when no Attachment has that ID.
 
+### `GET /v1/asset-store/check`
+
+Compares the database with the asset store, and changes nothing.
+
+Who may: an Admin.
+
+Body: none.
+
+Answer: `{ missing, unreferenced }`, each with a `count` of all its entries. `missing` is what the database names and the asset store doesn't hold: `attachments`, each `{ channel, id, message, name, size }`, and `avatars`, each `{ id, identity }`. `unreferenced` is what the asset store holds and nothing uses: `attachments`, those of deleted Messages, and `others`, each `{ key, size }`. A deleted Channel's Attachments are not unreferenced, since a restore brings them back.
+
+Refusals: 403 [`admin_only`](refusals.md#admin_only); 503 [`storage_unavailable`](refusals.md#storage_unavailable) when the database or the asset store can't be read.
+
+### `GET /v1/asset-store/usage`
+
+Adds up what the asset store holds, and changes nothing.
+
+Who may: an Admin.
+
+Body: none.
+
+Answer: `{ avatars, channels, largest, total, unreferenced }`, with every `size` in bytes. `total`, `avatars` and `unreferenced` are each `{ count, size }`, and `total` covers the Channels, the Avatars and what is unreferenced. `channels` is each Channel with Attachments, `{ channel, count, size }`, largest first, deleted ones included. `largest` is the 10 largest Attachments.
+
+Refusals: 403 [`admin_only`](refusals.md#admin_only); 503 [`storage_unavailable`](refusals.md#storage_unavailable) when the database or the asset store can't be read.
+
 ## The Webhook a Webhook command sends
 
 Each call to a Webhook command (`POST /v1/commands/:name/calls`) sends one Webhook to the URL the Webhook command was registered with. The cookout posts the call Message first and answers the caller 202 at once; the Webhook goes out in the background, so the caller never waits for the Handler.
