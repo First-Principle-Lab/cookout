@@ -12,7 +12,7 @@ import {
   runnerEventsIn,
   testCookout,
   untilEvents,
-  whilePassingTime,
+  untilEventsNow,
   wokenOnce,
 } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
@@ -38,7 +38,7 @@ function isStart({ event }: FakeClaudeLine): boolean {
 }
 
 function flagsOf({ claude }: BackgroundAgent, count = ONE): Effect.Effect<readonly string[]> {
-  return Effect.map(whilePassingTime(claude.until("start", count)), ({ flags = [] }) => flags);
+  return Effect.map(claude.until("start", count), ({ flags = [] }) => flags);
 }
 
 it.effect(
@@ -64,7 +64,7 @@ it.effect("a mention after the turn goes into the session that is still up, with
     const live = yield* backgroundAgent({});
     yield* wokenOnce(live);
     const second = yield* mention({ ada: live.on.ada, text: "@brigid how is the job?" });
-    const line = yield* whilePassingTime(live.claude.until("live"));
+    const line = yield* live.claude.until("live");
     yield* ackAs({ id: second, live });
     const delivered = yield* untilEvents({ live, type: "delivered-live" });
     const events = yield* runnerEventsIn(live.on);
@@ -163,7 +163,7 @@ it.effect.each([
       const live = yield* backgroundAgent({});
       yield* live.claude.mark(mark);
       const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
-      const exits = yield* untilEvents({ count: TWO, live, type: "exit" });
+      const exits = yield* untilEventsNow({ count: TWO, live, type: "exit" });
       yield* live.runner.stdoutLines(TWO);
       const replies = yield* repliesTo({ ada: live.on.ada, id });
       const status = yield* runCookout({ args: ["runner", "status"], env: { COOKOUT_STATE_DIR: live.on.folder } });
@@ -182,7 +182,7 @@ it.effect("a claude --bg that exits non-zero saying nothing known is a failed wa
     const live = yield* backgroundAgent({});
     yield* live.claude.mark("broken");
     const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
-    yield* untilEvents({ count: TWO, live, type: "exit" });
+    yield* untilEventsNow({ count: TWO, live, type: "exit" });
     yield* live.runner.stdoutLines(TWO);
     const [first] = yield* repliesTo({ ada: live.on.ada, id });
 
@@ -194,7 +194,7 @@ it.effect("a started session the runner can't find ends its wake run after a min
   Effect.gen(function* neverFound() {
     const live = yield* backgroundAgent({ env: { CLAUDE_CONFIG_DIR: "" } });
     const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
-    yield* whilePassingTime(live.claude.until("turn"));
+    yield* live.claude.until("turn");
     yield* ackAs({ id, live });
     const exits = yield* untilEvents({ live, type: "exit" });
 
@@ -209,7 +209,7 @@ it.effect("a session that is up but can't take a mention gets no second start, w
     yield* live.claude.mark("deaf");
     yield* live.claude.until("deaf");
     const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
-    const skips = yield* untilEvents({ count: TWO, live, type: "skip" });
+    const skips = yield* untilEventsNow({ count: TWO, live, type: "skip" });
     const starts = yield* Effect.map(live.claude.lines, Arr.filter(isStart));
 
     expect(skips).toMatchObject([

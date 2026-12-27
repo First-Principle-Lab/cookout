@@ -61,11 +61,15 @@ interface Awaiting {
   readonly type: string;
 }
 
-function untilEvents({ count = ONE, live, type }: Awaiting): ReturnType<typeof untilRunnerEvents> {
+function untilEventsNow({ count = ONE, live, type }: Awaiting): ReturnType<typeof untilRunnerEvents> {
   return Effect.map(
-    whilePassingTime(untilRunnerEvents({ agent: BRIGID, count, on: live.on, type })),
+    untilRunnerEvents({ agent: BRIGID, count, on: live.on, type }),
     eventsOfKind({ agent: BRIGID, type }),
   );
+}
+
+function untilEvents(awaiting: Awaiting): ReturnType<typeof untilRunnerEvents> {
+  return whilePassingTime(untilEventsNow(awaiting));
 }
 
 interface Acking {
@@ -80,7 +84,7 @@ function ackAs({ id, live }: Acking): Effect.Effect<void> {
 function wokenOnce(live: BackgroundAgent): Effect.Effect<Acking["id"], never, Needs> {
   return Effect.gen(function* oneTurn() {
     const id = yield* mention({ ada: live.on.ada, text: "@brigid start the long job" });
-    yield* whilePassingTime(live.claude.until("turn"));
+    yield* live.claude.until("turn");
     yield* ackAs({ id, live });
     yield* live.claude.mark("end-turn");
     yield* untilEvents({ live, type: "exit" });
@@ -88,4 +92,4 @@ function wokenOnce(live: BackgroundAgent): Effect.Effect<Acking["id"], never, Ne
   });
 }
 
-export { type BackgroundAgent, ackAs, backgroundAgent, untilEvents, whilePassingTime, wokenOnce };
+export { type BackgroundAgent, ackAs, backgroundAgent, untilEvents, untilEventsNow, whilePassingTime, wokenOnce };
