@@ -208,16 +208,32 @@ it.effect("only the session's own processes are moved: not one in another cgroup
 
 it.effect("a session whose process was replaced as it started is capped as its new process", () =>
   Effect.gen(function* processReplaced() {
-    const systemd = yield* fakeSystemd(busctlThat.acceptsAll);
+    const systemd = yield* fakeSystemd(busctlThat.takesOnly(process.pid));
     const processes = yield* fakeProcesses;
     const live = yield* agentOn(systemd, processes.runnerHost);
     const { pid } = yield* midTurn(live);
-    yield* processes.add({ cgroup: "/one", pid: process.pid });
-    yield* leaveSession({ claude: live.claude, named: { kind: "bg" }, pid: process.pid });
-    yield* live.claude.kill(pid);
-    yield* whilePassingTime(systemd.called);
-    const [start] = yield* systemd.calls;
+    yield* Effect.andThen(processes.add({ cgroup: "/one", pid }), processes.add({ cgroup: "/one", pid: process.pid }));
+    yield* Effect.andThen(
+      whilePassingTime(systemd.called),
+      leaveSession({ claude: live.claude, named: { kind: "bg" }, pid: process.pid }),
+    );
+    yield* Effect.andThen(live.claude.kill(pid), untilEvents({ live, type: "exit" }));
+    const starts = yield* Effect.map(systemd.calls, Arr.filter(isStart));
 
-    expect(start).toContain(`cookout-session-${String(process.pid)}.scope `);
+    expect(starts[FIRST]).toContain(` PIDs au 1 ${String(pid)} `);
+    expect(starts[starts.length - ONE]).toContain(` PIDs au 1 ${String(process.pid)} `);
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("a session whose process ends before it can be moved is logged with its pid", () =>
+  Effect.gen(function* processEnded() {
+    const systemd = yield* fakeSystemd(busctlThat.acceptsAll);
+    const live = yield* agentOn(systemd, (yield* fakeProcesses).runnerHost);
+    const { pid } = yield* midTurn(live);
+    const uncapped = yield* untilEvents({ live, type: UNCAPPED.type });
+    const calls = yield* systemd.calls;
+
+    expect(uncapped).toMatchObject([{ reason: `the session's process ${String(pid)} has ended` }]);
+    expect(calls).toStrictEqual([]);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

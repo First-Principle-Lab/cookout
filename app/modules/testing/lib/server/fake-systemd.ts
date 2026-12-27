@@ -40,6 +40,7 @@ done
 `,
   refuses: "echo no bus; exit 1",
   refusesHelpers: '[ "$pids" = "$session" ] || { echo not yours; exit 1; }',
+  takesOnly: (session: number): string => `[ "$session" = ${String(session)} ] && exit 0; echo no such process; exit 1`,
 };
 
 interface FakeSystemd {
