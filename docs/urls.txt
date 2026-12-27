@@ -50,6 +50,7 @@ docs/agents/decisions.md#from-a-cloud-worker
 docs/agents/decisions.md#in-a-pull-request
 docs/agents/decisions.md#read
 docs/agents/decisions.md#record
+docs/agents/decisions.md#review-policy
 docs/coding-standards.md
 docs/coding-standards.md#checks
 docs/coding-standards.md#coding-standards
