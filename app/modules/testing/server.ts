@@ -47,6 +47,9 @@
  * `fakeSystemdRun` writes a `systemd-run` that caps a wake run's memory as a systemd user scope would, for the
  * runner's `PATH`, and `allocatingWakeCommand` is a wake command that holds so many bytes until it is stopped. `stubSystemdRun` writes
  * one from a script and file mode of the test's own, such as one that exits 1 or can't be run.
+ * `fakeBoard` answers the health check as the version a `serviceHost` runs, and 503 while that version is `broken`.
+ * `pastHealthWait` runs `cookout board update` against it with the clock still, and moves it past the update's 60 s
+ * health wait only once a broken version was asked for health, so no slow reply from a real server times out.
  * `silentConnection` connects to a server and sends nothing. `cuttableRelay`,
  * from the http module, is a link a test can cut and restore, from another
  * process too, as the browser tests do.
@@ -217,5 +220,5 @@ export { fixtureTime, isoTime, testStartTime } from "./lib/server/time.ts";
 export { triggerToken } from "../webhook-fake/server.ts";
 export { type BuiltWeb, builtWebFolder } from "./lib/server/web.ts";
 export { type ServiceHost, type ServiceHostOptions, serviceHost } from "./lib/server/service-host.ts";
-export { type FakeBoard, type FakeBoardOptions, fakeBoard } from "./lib/server/fake-board.ts";
+export { type FakeBoard, type FakeBoardOptions, fakeBoard, pastHealthWait } from "./lib/server/fake-board.ts";
 export { namesInBoardDatabase, seededBoardDatabase } from "./lib/server/board-database.ts";
