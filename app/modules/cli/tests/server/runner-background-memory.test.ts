@@ -61,6 +61,17 @@ it.effect("the memory cap goes on the session itself, and a session it stops mid
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 
+it.effect("a session goes on uncapped when busctl can't start, and the log says so", () =>
+  Effect.gen(function* noBusctl() {
+    const { bin } = yield* stubSystemdRun({ mode: EXECUTABLE, script: PASS_THROUGH });
+    const live = yield* backgroundAgent({ env: { PATH: bin } });
+    const id = yield* wokenOnce(live);
+    const uncapped = yield* untilEvents({ live, type: "wake-run-memory-uncapped" });
+
+    expect(uncapped).toMatchObject([{ messages: [id], reason: `busctl exited 1: ${bin}/busctl couldn't start` }]);
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
 it.effect("a session systemd won't cap goes on uncapped, and the log says why", () =>
   Effect.gen(function* uncappedSession() {
     const systemd = yield* systemdWith(FAILED);

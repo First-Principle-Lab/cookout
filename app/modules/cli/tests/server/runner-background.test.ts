@@ -1,5 +1,5 @@
 import { Array as Arr, Effect, Option } from "effect";
-import type { BackgroundAgent, FakeClaudeLine } from "../../../testing/server.ts";
+import type { BackgroundAgent, FakeClaude, FakeClaudeLine } from "../../../testing/server.ts";
 import {
   ackAs,
   backgroundAgent,
@@ -8,6 +8,7 @@ import {
   mention,
   parseLine,
   repliesTo,
+  runCookout,
   runnerEventsIn,
   testCookout,
   untilEvents,
@@ -117,20 +118,33 @@ it.effect("a settings file of the wake command's own is left as it is", () =>
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 
-it.effect("once its background session has stopped, the next mention starts that session again, with no flags", () =>
-  Effect.gen(function* startedAgain() {
-    const live = yield* backgroundAgent({});
-    yield* wokenOnce(live);
-    yield* live.claude.mark("finish-job");
-    yield* live.claude.mark("stop");
-    yield* live.claude.gone;
-    const second = yield* mention({ ada: live.on.ada, text: "@brigid again" });
-    const flags = yield* flagsOf(live, TWO);
-    const replies = yield* repliesTo({ ada: live.on.ada, id: second });
+function asClaude({ program }: FakeClaude): readonly string[] {
+  return [program, "--bg", "--resume", "{session-id}", ...FLAGS];
+}
 
-    expect(flags).toStrictEqual([]);
-    expect(replies).toStrictEqual([]);
-  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+function throughNode({ command }: FakeClaude): readonly string[] {
+  return command;
+}
+
+it.effect.each([
+  { command: throughNode, how: "through another program" },
+  { command: asClaude, how: "as claude" },
+])(
+  "a session that has stopped is started again by the next mention, with no flags, when run $how",
+  ({ command }: { readonly command: (claude: FakeClaude) => readonly string[] }) =>
+    Effect.gen(function* startedAgain() {
+      const live = yield* backgroundAgent({ command });
+      yield* wokenOnce(live);
+      yield* live.claude.mark("finish-job");
+      yield* live.claude.mark("stop");
+      yield* live.claude.gone;
+      const second = yield* mention({ ada: live.on.ada, text: "@brigid again" });
+      const flags = yield* flagsOf(live, TWO);
+      const replies = yield* repliesTo({ ada: live.on.ada, id: second });
+
+      expect(flags).toStrictEqual([]);
+      expect(replies).toStrictEqual([]);
+    }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 
 it.effect.each([
@@ -152,13 +166,40 @@ it.effect.each([
       const exits = yield* untilEvents({ count: TWO, live, type: "exit" });
       yield* live.runner.stdoutLines(TWO);
       const replies = yield* repliesTo({ ada: live.on.ada, id });
+      const status = yield* runCookout({ args: ["runner", "status"], env: { COOKOUT_STATE_DIR: live.on.folder } });
 
+      expect(status.stdout).toContain(`exited 1 (${says}`);
       expect(replies).toStrictEqual([expect.stringContaining(says), expect.stringContaining(says)]);
       expect(exits).toMatchObject([
         { error: { code: "wake_command_failed" }, exitCode: FAILED },
         { error: { code: "wake_command_failed" }, exitCode: FAILED },
       ]);
     }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("a claude --bg that exits non-zero saying nothing known is a failed wake run with its exit code", () =>
+  Effect.gen(function* failedStart() {
+    const live = yield* backgroundAgent({});
+    yield* live.claude.mark("broken");
+    const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
+    yield* untilEvents({ count: TWO, live, type: "exit" });
+    yield* live.runner.stdoutLines(TWO);
+    const [first] = yield* repliesTo({ ada: live.on.ada, id });
+
+    expect(first).toBe("brigid: My wake run exited 1.");
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("a started session the runner can't find ends its wake run after a minute, with no failure", () =>
+  Effect.gen(function* neverFound() {
+    const live = yield* backgroundAgent({ env: { CLAUDE_CONFIG_DIR: "" } });
+    const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
+    yield* whilePassingTime(live.claude.until("turn"));
+    yield* ackAs({ id, live });
+    const exits = yield* untilEvents({ live, type: "exit" });
+
+    expect(exits).toMatchObject([{ exitCode: SUCCESS, messages: [id] }]);
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 
 it.effect("a session that is up but can't take a mention gets no second start, which would only make a copy", () =>

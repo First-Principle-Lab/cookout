@@ -50,7 +50,7 @@ function backgroundAgent({
     const claude = yield* fakeClaude;
     const settings = { log: path.join(on.folder, "wake.log") };
     const brigid = yield* joinWaking({ command: command(claude), name: BRIGID, on, settings });
-    const runner = yield* startRunner({ ...env, CLAUDE_CONFIG_DIR: claude.folder, COOKOUT_STATE_DIR: on.folder });
+    const runner = yield* startRunner({ CLAUDE_CONFIG_DIR: claude.folder, COOKOUT_STATE_DIR: on.folder, ...env });
     return { brigid, claude, on, runner };
   });
 }

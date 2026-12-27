@@ -106,7 +106,9 @@ function goToBackground(): void {
   mkdirSync(job, { recursive: true });
   writeFileSync(path.join(job, "state.json"), JSON.stringify({ sessionId }));
   const session = [import.meta.filename, folder, "--session", "--resume", sessionId];
-  spawn(process.execPath, session, { detached: true, stdio: "ignore" }).unref();
+  const started = spawn(process.execPath, session, { detached: true, stdio: "ignore" });
+  appendFileSync(path.join(folder, "pids"), `${String(started.pid)}\n`);
+  started.unref();
   process.stdout.write(`backgrounded · ${sessionId}\n`);
 }
 
@@ -123,6 +125,8 @@ function startSession(): void {
 
 if (words.includes("--session")) {
   await runSession();
+} else if (isMarked("broken")) {
+  process.exitCode = FAILED;
 } else if (isMarked("untrusted")) {
   refuseFolder();
 } else {

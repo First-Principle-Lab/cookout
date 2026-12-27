@@ -151,7 +151,7 @@ export {
   inboxJson,
   sentLine,
 } from "./lib/server/claude-code-home.ts";
-export type { FakeClaudeLine } from "./lib/server/fake-claude.ts";
+export type { FakeClaude, FakeClaudeLine } from "./lib/server/fake-claude.ts";
 export {
   type BackgroundAgent,
   ackAs,

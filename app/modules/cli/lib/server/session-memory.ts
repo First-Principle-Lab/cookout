@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, FileSystem, Function, Number as Num, Option, Path, String as Str, Stream } from "effect";
+import { Array as Arr, Effect, FileSystem, Function, Option, Path, String as Str, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 type Needs = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
@@ -16,7 +16,6 @@ interface Capping {
 const SUCCESS = 0;
 const FAILED = 1;
 const START = 0;
-const NONE = 0;
 const KIBI = 1024;
 const LAST = 1;
 const UNITS = "KMGT";
@@ -39,7 +38,7 @@ function bytesOf(cap: string): string {
   return Option.match(unit, {
     onNone: () => cap,
     onSome: (power) => {
-      const count = Option.getOrElse(Num.parse(Str.slice(START, -LAST)(cap)), () => NONE);
+      const count = Number(Str.slice(START, -LAST)(cap));
       return String(count * KIBI ** (power + LAST));
     },
   });
