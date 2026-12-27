@@ -4,12 +4,13 @@ import { eventsOfKind, untilRunnerEvents } from "./runner-events.ts";
 import { joinWaking, mention } from "./wake-agents.ts";
 import type { CommandLineNeeds } from "./command-line.ts";
 import type { FakeClaude } from "./fake-claude.ts";
+import type { RunnerStart } from "./runner.ts";
 import type { Scope } from "effect";
 import { TestClock } from "effect/testing";
 import type { TestCookout } from "./cookout.ts";
 import { answer } from "./calls.ts";
 import { fakeClaude } from "./fake-claude.ts";
-import { startRunner } from "./runner.ts";
+import { startRunnerWith } from "./runner.ts";
 import { wakeBoard } from "./wake-board.ts";
 
 type Needs = CommandLineNeeds | TestCookout | Scope.Scope;
@@ -24,10 +25,10 @@ interface BackgroundAgent {
   readonly brigid: BoardAgent;
   readonly claude: FakeClaude;
   readonly on: WakeBoard;
-  readonly runner: Effect.Success<ReturnType<typeof startRunner>>;
+  readonly runner: Effect.Success<ReturnType<typeof startRunnerWith>>;
 }
 
-interface Starting {
+interface Starting extends Pick<RunnerStart, "runnerHost"> {
   readonly command?: (claude: FakeClaude) => readonly string[];
   readonly env?: Readonly<Record<string, string>>;
 }
@@ -43,6 +44,7 @@ function whilePassingTime<Value, Requirements>(
 function backgroundAgent({
   command = (claude) => claude.command,
   env = {},
+  runnerHost,
 }: Starting): Effect.Effect<BackgroundAgent, never, Needs> {
   return Effect.gen(function* brigidStartingInTheBackground() {
     const path = yield* Path.Path;
@@ -50,7 +52,11 @@ function backgroundAgent({
     const claude = yield* fakeClaude;
     const settings = { log: path.join(on.folder, "wake.log") };
     const brigid = yield* joinWaking({ command: command(claude), name: BRIGID, on, settings });
-    const runner = yield* startRunner({ CLAUDE_CONFIG_DIR: claude.folder, COOKOUT_STATE_DIR: on.folder, ...env });
+    const runner = yield* startRunnerWith({
+      args: [],
+      env: { CLAUDE_CONFIG_DIR: claude.folder, COOKOUT_STATE_DIR: on.folder, ...env },
+      runnerHost,
+    });
     return { brigid, claude, on, runner };
   });
 }

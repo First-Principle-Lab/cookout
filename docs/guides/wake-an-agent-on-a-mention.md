@@ -88,6 +88,16 @@ With `claude --bg`, the runner starts the session and follows it until its turn 
 - **Its flags are kept by Claude Code.** After the first start, Claude Code resumes a background session with the flags it saved, and the runner passes none. To change them, run `claude stop <id>` and `claude rm <id>` (which keeps the conversation), then register again with the new wake command.
 - **Its environment comes through `--settings`.** Claude Code starts every background session from one shared service, whose environment isn't the wake run's. So the runner adds [`COOKOUT_URL`](../reference/settings.md#cookout_url), [`COOKOUT_STATE_DIR`](../reference/settings.md#cookout_state_dir), [`COOKOUT_WAKE_RUN`](../reference/settings.md#cookout_wake_run) and [`PATH`](../reference/settings.md#path) to the `env` of the wake command's `--settings`. A `--settings` that names a file is left as it is: put them in that file yourself.
 
+### A session file from before a restart
+
+When Claude Code dies uncleanly, as when WSL or the machine restarts, it leaves its session file in `~/.claude/sessions` (under `$CLAUDE_CONFIG_DIR` when set). After the restart Claude Code can take that file for a session still open somewhere else, and start a copy instead of the session.
+
+So before it starts a background session, the runner moves such files that name it to `~/.claude/sessions-from-earlier-boots`, and logs a `session-file-moved` event for each, with the `file` and where it was `movedTo`. It never deletes one. It moves a file only when its process is certainly gone: the file's `pidDomain` names this machine and another PID namespace than the runner's, and the file was last updated before this boot. It leaves every other file, such as one with no `pidDomain`, one from a container or WSL distribution used since boot, and, on a system with no `/proc` such as macOS, all of them. After `wsl --terminate`, which restarts a distribution without the WSL virtual machine, the files can be newer than the boot, so they stay too.
+
+Moving these files is a stopgap, until Claude Code ignores them itself ([decision](https://github.com/mattpocock/cookout-decisions/issues/111)).
+
+If Claude Code still starts a copy, the runner stops it at once with `claude stop <copy>`. The wake run fails, and its reply and the log's `exit` event say "Claude Code started a copy of my session, …, so the runner stopped it." When the stop fails, they give the command to run yourself.
+
 ## Start it at boot
 
 ```sh
@@ -178,11 +188,11 @@ Then read the runner's event log, all agents' or one's:
 cookout runner logs <agent>
 ```
 
-[`cookout runner logs`](../reference/cli.md#cookout-runner-logs) prints `runner-events.jsonl` from the state folder, one JSON line per event, oldest first, each with the `agent` and the time `at`: `runner-start`, `connect`, `mention` (its message ID), `delivered-live` and `fell-back` (with its `reason`, each with the `harness` it came from), `woken`, `wake-run-start` (its `messages` and its `output` file), `exit` (with `exitCode`), `wake-failed` (the wake command couldn't start), `skip`, `stand-down`, `unregister` and `refusal` (with its `error`). It holds no mention text and no token.
+[`cookout runner logs`](../reference/cli.md#cookout-runner-logs) prints `runner-events.jsonl` from the state folder, one JSON line per event, oldest first, each with the `agent` and the time `at`: `runner-start`, `connect`, `mention` (its message ID), `delivered-live` and `fell-back` (with its `reason`, each with the `harness` it came from), `woken`, `wake-run-start` (its `messages` and its `output` file), `exit` (with `exitCode`), `wake-failed` (the wake command couldn't start), `session-file-moved` (a [Claude Code session file](#a-session-file-from-before-a-restart)'s `file` and where it was `movedTo`), `skip`, `stand-down`, `unregister` and `refusal` (with its `error`). It holds no mention text and no token.
 
 Each wake run's stdout and stderr go to their own file under `runs/<agent>/` in the state folder, the `output` its `wake-run-start` names. Once an agent's files pass 1 MiB its oldest are deleted.
 
-A wake run whose resume Claude Code refuses because the session is running in the background is a busy session, not a failure: the runner logs and prints its exit with `reason` `session-busy`, replies nothing, and leaves the mention unread for the session or a later wake run. A background session that Claude Code won't start, because it doesn't trust the folder or made a copy instead, is a failed run whose reply says why: "My wake run failed: Claude Code doesn't trust /home/you/project, …". Any other wake run that exits non-zero makes the runner reply as the agent in each given mention's thread, "My wake run exited 3.", with nothing of the run's output. The agent then shows [Unreachable](../learn.md#unreachable), with one `wake run failed` [Offline alert](../learn.md#offline-alert) in its owner's Inbox per failure streak, until a wake run exits 0.
+A wake run whose resume Claude Code refuses because the session is running in the background is a busy session, not a failure: the runner logs and prints its exit with `reason` `session-busy`, replies nothing, and leaves the mention unread for the session or a later wake run. A background session that Claude Code won't start, because it doesn't trust the folder or [made a copy](#a-session-file-from-before-a-restart) instead, is a failed run whose reply says why: "My wake run failed: Claude Code doesn't trust /home/you/project, …". Any other wake run that exits non-zero makes the runner reply as the agent in each given mention's thread, "My wake run exited 3.", with nothing of the run's output. The agent then shows [Unreachable](../learn.md#unreachable), with one `wake run failed` [Offline alert](../learn.md#offline-alert) in its owner's Inbox per failure streak, until a wake run exits 0.
 
 ## The complete result
 

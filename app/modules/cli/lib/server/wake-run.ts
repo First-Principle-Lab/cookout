@@ -6,6 +6,7 @@ import type { CallFailure } from "./adapters/call-failure.ts";
 import { ChildProcessSpawner } from "effect/process";
 import type { Woken } from "./wake-run-command.ts";
 import { commandOf } from "./wake-run-command.ts";
+import { problemOf } from "./wake-run-beside.ts";
 import { stoppedByCapInTurn } from "./background-turn.ts";
 
 const SUCCESS = 0;
@@ -63,7 +64,7 @@ function exited(woke: Woke, { place, refusedAsBusy, settle }: Woken) {
   return ({ capped, exitCode, output, problem }: Ended): Effect.Effect<void> =>
     Effect.gen(function* recordExit() {
       const failed = exitCode !== SUCCESS;
-      const busy = failed && !capped && refusedAsBusy(output);
+      const busy = failed && !capped && Option.isNone(problem) && refusedAsBusy(output);
       const reason = reasonOf({ busy, capped });
       const memoryCap = Option.filter(place.memory.cap, () => capped);
       yield* place.log.record(agent, { exitCode, messages, ...reason, ...errorOf(problem), type: "exit" });
@@ -86,9 +87,14 @@ interface Saying {
   readonly woken: Woken;
 }
 
-function saidBy({ exitCode, output, woken }: Saying): Effect.Effect<string> {
+function saidBy({ exitCode, output, woken }: Saying): Effect.Effect<Pick<Ended, "output" | "problem">, never, Needs> {
   const read = Effect.succeed(exitCode !== SUCCESS || Option.isSome(woken.background));
-  return Effect.map(Effect.when(output.text, read), Option.getOrElse(Function.constant("")));
+  return Effect.gen(function* readOutput() {
+    const said = yield* Effect.when(output.text, read);
+    const text = Option.getOrElse(said, Function.constant(""));
+    const problem = yield* problemOf(woken)(text);
+    return { output: text, problem };
+  });
 }
 
 function captured(woken: Woken, woke: Woke): Effect.Effect<Ended, { readonly message: string }, Needs> {
@@ -106,8 +112,8 @@ function captured(woken: Woken, woke: Woke): Effect.Effect<Ended, { readonly mes
         () => Effect.succeed({ capped: true, exitCode: KILLED_EXIT_CODE }),
       );
       yield* Effect.timeoutOption(Fiber.join(draining), DRAIN_AFTER_EXIT);
-      const text = yield* saidBy({ ...ending, output, woken });
-      return { ...ending, output: text, problem: Option.flatMap(woken.background, ({ problemIn }) => problemIn(text)) };
+      const said = yield* saidBy({ ...ending, output, woken });
+      return { ...ending, ...said };
     }),
   );
 }

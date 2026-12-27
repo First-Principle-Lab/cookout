@@ -151,6 +151,7 @@ docs/guides/use-a-cloud-session-proxy.md#the-complete-result
 docs/guides/use-a-cloud-session-proxy.md#use-cookout-from-a-claude-code-cloud-session
 docs/guides/use-a-cloud-session-proxy.md#what-it-assumes
 docs/guides/wake-an-agent-on-a-mention.md
+docs/guides/wake-an-agent-on-a-mention.md#a-session-file-from-before-a-restart
 docs/guides/wake-an-agent-on-a-mention.md#deliver-to-an-open-claude-code-session
 docs/guides/wake-an-agent-on-a-mention.md#find-out-why-an-agent-didnt-answer
 docs/guides/wake-an-agent-on-a-mention.md#join-with---wake

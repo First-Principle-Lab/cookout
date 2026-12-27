@@ -16,7 +16,17 @@ const LineSchema = Schema.Struct({
 
 type FakeClaudeLine = typeof LineSchema.Type;
 
-type Mark = "broken" | "copies" | "deaf" | "end-turn" | "finish-job" | "prompt" | "slow" | "stop" | "untrusted";
+type Mark =
+  | "broken"
+  | "copies"
+  | "deaf"
+  | "end-turn"
+  | "finish-job"
+  | "prompt"
+  | "slow"
+  | "stop"
+  | "unstoppable"
+  | "untrusted";
 
 interface FakeClaude {
   readonly command: readonly string[];

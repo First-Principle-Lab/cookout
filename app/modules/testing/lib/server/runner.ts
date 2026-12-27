@@ -1,7 +1,9 @@
-import { Array as Arr, Deferred, Effect, Fiber, Predicate, Queue, Schema } from "effect";
+import { Array as Arr, Deferred, Effect, Fiber, Option, Predicate, Queue, Schema } from "effect";
 import type { Console, Scope } from "effect";
 import { exitCodeAfter, exitCodeOf, verbLayers } from "./command-line.ts";
 import type { CommandLineNeeds } from "./command-line.ts";
+import type { RunnerHost } from "./service-host.ts";
+import type { ServeLayers } from "../../../cli/server.ts";
 import { TestConsole } from "effect/testing";
 import { cliBundle } from "./cli-bundle.ts";
 import { parseLine } from "./cli.ts";
@@ -68,16 +70,25 @@ function isWakeCommandLine(line: unknown): boolean {
   return Predicate.hasProperty(line, "wakeCommand");
 }
 
+function layersOn(runnerHost: RunnerHost | undefined): ServeLayers {
+  return Option.match(Option.fromUndefinedOr(runnerHost), {
+    onNone: () => verbLayers,
+    onSome: (host) => ({ ...verbLayers, runnerHost: host }),
+  });
+}
+
 interface RunnerStart {
   readonly args: readonly string[];
   readonly env: Readonly<Record<string, string>>;
+  readonly runnerHost?: RunnerHost | undefined;
 }
 
 function startRunnerWith({
   args,
   env,
+  runnerHost,
 }: RunnerStart): Effect.Effect<StartedRunner, never, CommandLineNeeds | Scope.Scope> {
-  const runnerStart = exitCodeAfter(runCommandLine(["runner", "start", ...args], verbLayers));
+  const runnerStart = exitCodeAfter(runCommandLine(["runner", "start", ...args], layersOn(runnerHost)));
   return Effect.gen(function* startRunnerInProcess() {
     const output = yield* TestConsole.make;
     const first = yield* Deferred.make<unknown>();
@@ -124,6 +135,7 @@ function startRunner(
 
 export {
   type FakeWakeSettings,
+  type RunnerStart,
   type StartedRunner,
   fakeWakeCommand,
   printingWakeCommand,

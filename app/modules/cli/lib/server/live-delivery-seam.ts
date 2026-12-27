@@ -25,12 +25,20 @@ interface OpenSession {
   readonly turn: "going" | "not-started" | "over";
 }
 
+interface MovedFile {
+  readonly file: string;
+  readonly movedTo: string;
+}
+
+type RunBeside = (command: WakeCommand) => Effect.Effect<boolean>;
+
 interface BackgroundSessions {
+  readonly clearLeftovers: Effect.Effect<readonly MovedFile[], never, LiveDeliveryNeeds>;
   readonly command: (
     environment: Readonly<Record<string, string>>,
   ) => Effect.Effect<WakeCommand, never, LiveDeliveryNeeds>;
   readonly open: Effect.Effect<Option.Option<OpenSession>, never, LiveDeliveryNeeds>;
-  readonly problemIn: (output: string) => Option.Option<string>;
+  readonly problemIn: (output: string) => (run: RunBeside) => Effect.Effect<Option.Option<string>>;
 }
 
 interface HarnessLiveDelivery {
@@ -48,7 +56,9 @@ export type {
   HarnessLiveDelivery,
   LiveDeliveryNeeds,
   LiveDeliveryWarning,
+  MovedFile,
   OpenSession,
   Reach,
+  RunBeside,
   WakeCommand,
 };
