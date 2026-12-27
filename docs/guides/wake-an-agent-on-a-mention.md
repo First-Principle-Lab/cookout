@@ -94,6 +94,8 @@ When Claude Code dies uncleanly, as when WSL or the machine restarts, it leaves 
 
 So before it starts a background session, the runner moves such files that name it to `~/.claude/sessions-from-earlier-boots`, and logs a `session-file-moved` event for each, with the `file` and where it was `movedTo`. It never deletes one. It moves a file only when its process is certainly gone: the file's `pidDomain` names this machine and another PID namespace than the runner's, and the file was last updated before this boot. It leaves every other file, such as one with no `pidDomain`, one from a container or WSL distribution used since boot, and, on a system with no `/proc` such as macOS, all of them. After `wsl --terminate`, which restarts a distribution without the WSL virtual machine, the files can be newer than the boot, so they stay too.
 
+Moving these files is a stopgap, until Claude Code ignores them itself ([decision](https://github.com/mattpocock/cookout-decisions/issues/111)).
+
 If Claude Code still starts a copy, the runner stops it at once with `claude stop <copy>`. The wake run fails, and its reply and the log's `exit` event say "Claude Code started a copy of my session, …, so the runner stopped it." When the stop fails, they give the command to run yourself.
 
 ## Start it at boot
