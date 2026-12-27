@@ -94,6 +94,23 @@ function isOpen({ background }: Given): Effect.Effect<boolean, never, Spawner> {
   });
 }
 
+function clearLeftovers(
+  { place }: Queued,
+  { background, items, registration }: Given,
+): Effect.Effect<void, never, Spawner> {
+  const cleared = Option.match(background, {
+    onNone: () => Effect.succeed([]),
+    onSome: (given) => given.clearLeftovers,
+  });
+  return Effect.flatMap(
+    cleared,
+    Effect.forEach(
+      (moved) => place.log.record(registration.agent, { ...moved, messages: idsOf(items), type: "session-file-moved" }),
+      { concurrency: 1, discard: true },
+    ),
+  );
+}
+
 function runGiven(queued: Queued) {
   const { asAgent, latest, place } = queued;
   return (offered: readonly InboxItem[]): Effect.Effect<void, never, Spawner> =>
@@ -113,7 +130,7 @@ function runGiven(queued: Queued) {
         yield* leftToOpenSession(queued, given);
         return;
       }
-      yield* runAndRetry(queued, given);
+      yield* Effect.andThen(clearLeftovers(queued, given), runAndRetry(queued, given));
     });
 }
 

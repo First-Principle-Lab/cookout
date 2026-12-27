@@ -1,5 +1,5 @@
 import { Array as Arr, Effect, FileSystem, Function, Option, Path, Predicate, Schema, String as Str } from "effect";
-import type { BackgroundSessions, OpenSession, WakeCommand } from "./live-delivery-seam.ts";
+import type { BackgroundSessions, MovedFile, OpenSession, WakeCommand } from "./live-delivery-seam.ts";
 import { claudeHome, lookUp } from "./claude-code-sessions.ts";
 import type { Registration } from "./registrations.ts";
 import { stateJson } from "./agent-session-state.ts";
@@ -7,9 +7,11 @@ import { stateJson } from "./agent-session-state.ts";
 const PROGRAM = "claude";
 const SETTINGS_FLAG = "--settings";
 const NEXT = 1;
+const PRIVATE_FOLDER = 0o700;
 const JOB_ID_LENGTH = 8;
 const BUSY = "busy";
-const COPIED = "started a copy as ";
+const COPIED = /started a (?:restricted )?copy as (?<copy>[\da-f][\da-f-]*)/u;
+const MOVED_FOLDER = "sessions-from-earlier-boots";
 const UNTRUSTED = /Workspace not trusted/u;
 const backgroundFlags: ReadonlySet<string> = new Set(["--bg", "--background"]);
 
@@ -103,24 +105,56 @@ function openSession(session: TurnFile): OpenSession {
   return { pid: session.pid, turn: turnOf(session) };
 }
 
-function copyIn(output: string): Option.Option<string> {
-  const after = Arr.get(Str.split(output, COPIED), NEXT);
-  return Option.map(after, (text) => Arr.headNonEmpty(Str.split(text, /\W/u)));
+function movedInto(folder: string) {
+  return (file: string): Effect.Effect<Option.Option<MovedFile>, never, FileSystem.FileSystem | Path.Path> =>
+    Effect.gen(function* moveAside() {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const aside = path.join(folder, MOVED_FOLDER);
+      yield* fs.makeDirectory(aside, { mode: PRIVATE_FOLDER, recursive: true });
+      const own = yield* fs.makeTempDirectory({ directory: aside, prefix: "moved-" });
+      const movedTo = path.join(own, path.basename(file));
+      yield* fs.rename(file, movedTo);
+      return { file, movedTo };
+    }).pipe(Effect.option);
 }
 
-function problemFor({ directory }: Registration) {
-  return (output: string): Option.Option<string> => {
+function clearLeftovers(
+  registration: Registration,
+): Effect.Effect<readonly MovedFile[], never, FileSystem.FileSystem | Path.Path> {
+  return Effect.flatMap(lookUp(registration), ({ folder, fromEarlierBoot, open }) => {
+    if (Option.isNone(folder) || Option.isSome(open)) {
+      return Effect.succeed([]);
+    }
+    return Effect.map(Effect.forEach(fromEarlierBoot, movedInto(folder.value), { concurrency: 1 }), Arr.getSomes);
+  });
+}
+
+function copyIn(output: string): Option.Option<string> {
+  return Option.flatMap(Str.match(COPIED)(output), Arr.get(NEXT));
+}
+
+function copyStopped(copy: string, stopped: boolean): string {
+  const started = `Claude Code started a copy of my session, ${copy}, which hasn't joined and can't answer as me`;
+  if (stopped) {
+    return `${started}, so the runner stopped it.`;
+  }
+  return `${started}. The runner couldn't stop it: run \`claude stop ${copy}\`.`;
+}
+
+function problemFor({ directory, wakeCommand }: Registration): BackgroundSessions["problemIn"] {
+  return (output) => (run) => {
     if (UNTRUSTED.test(output)) {
-      return Option.some(
+      return Effect.succeedSome(
         `Claude Code doesn't trust ${directory}, so it won't start a background session there. Run \`claude\` in ` +
           `${directory} once and accept the trust prompt.`,
       );
     }
-    return Option.map(
-      copyIn(output),
-      (copy) =>
-        `Claude Code started a copy of my session, ${copy}, which hasn't joined and can't answer as me. Stop it with ` +
-        `\`claude stop ${copy}\`.`,
+    return Effect.transposeOption(
+      Option.map(copyIn(output), (copy) => {
+        const stop = Arr.appendAll(launcherOf(wakeCommand), ["stop", copy] as const);
+        return Effect.map(run(stop), (stopped) => copyStopped(copy, stopped));
+      }),
     );
   };
 }
@@ -132,6 +166,7 @@ function backgroundOf(registration: Registration): Option.Option<BackgroundSessi
   }
   const resumed = Arr.appendAll(launcherOf(wakeCommand), ["--bg", "--resume", sessionId] as const);
   return Option.some({
+    clearLeftovers: clearLeftovers(registration),
     command: (environment) =>
       Effect.flatMap(isKnownToClaude(registration), (known) => {
         if (known) {

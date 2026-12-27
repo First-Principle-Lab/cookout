@@ -1,12 +1,14 @@
-import { Array as Arr, Effect, Option } from "effect";
+import { Array as Arr, Effect, Option, Schema, String as Str } from "effect";
 import type { BackgroundAgent, FakeClaude, FakeClaudeLine } from "../../../testing/server.ts";
 import {
   ackAs,
   backgroundAgent,
   commandLineServices,
   eventsOfKind,
+  leaveSession,
   mention,
   parseLine,
+  pidDomains,
   repliesTo,
   runCookout,
   runnerEventsIn,
@@ -154,7 +156,7 @@ it.effect.each([
   },
   {
     mark: "copies" as const,
-    says: "Claude Code started a copy of my session, 0aad7dd5",
+    says: "Claude Code started a copy of my session, 0aad7dd5, which hasn't joined and can't answer as me, so the runner stopped it.",
   },
 ])(
   "a start that Claude Code turns down ($mark) is a failed wake run whose reply and log say why",
@@ -174,6 +176,46 @@ it.effect.each([
         { error: { code: "wake_command_failed" }, exitCode: FAILED },
         { error: { code: "wake_command_failed" }, exitCode: FAILED },
       ]);
+    }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+const ALL_SAY = [true, true, true, true];
+const STOP = ["stop", "0aad7dd5"];
+const isFailedExit = Schema.is(Schema.Struct({ error: Schema.Struct({ message: Schema.String }) }));
+
+function stopsIn(lines: readonly FakeClaudeLine[]): readonly FakeClaudeLine["flags"][] {
+  return Arr.map(
+    Arr.filter(lines, ({ event }) => event === "stop"),
+    ({ flags }) => flags,
+  );
+}
+
+function saysInError(says: string): (exit: unknown) => boolean {
+  return (exit) => isFailedExit(exit) && Str.includes(says)(exit.error.message);
+}
+
+it.effect.each([
+  { how: "is stopped", marks: [] as const, says: "so the runner stopped it." },
+  {
+    how: "that won't stop is left to the user",
+    marks: ["unstoppable"] as const,
+    says: "The runner couldn't stop it: run `claude stop 0aad7dd5`.",
+  },
+])(
+  "a copy of a session another process has open $how, as the reply and the log say",
+  ({ marks, says }: { readonly marks: readonly "unstoppable"[]; readonly says: string }) =>
+    Effect.gen(function* copyStopped() {
+      const live = yield* backgroundAgent({});
+      const { claude } = live;
+      yield* Effect.forEach(marks, claude.mark, { concurrency: 1, discard: true });
+      yield* leaveSession({ claude, named: { kind: "bg", pidDomain: pidDomains.otherMachine } });
+      const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
+      const exits = yield* untilEventsNow({ count: TWO, live, type: "exit" });
+      const replies = yield* Effect.andThen(live.runner.stdoutLines(TWO), repliesTo({ ada: live.on.ada, id }));
+      const lines = yield* claude.lines;
+
+      expect(stopsIn(lines)).toStrictEqual([STOP, STOP]);
+      expect([...Arr.map(replies, Str.includes(says)), ...Arr.map(exits, saysInError(says))]).toStrictEqual(ALL_SAY);
     }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );
 

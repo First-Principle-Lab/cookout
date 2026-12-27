@@ -1,4 +1,13 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:net";
 import path from "node:path";
@@ -17,6 +26,7 @@ const FAILED = 1;
 const JOB_ID_LENGTH = 8;
 const POLL_MILLIS = 10;
 const START_MILLIS = 50;
+const COPY = "0aad7dd5";
 
 const [folder = "", ...words] = process.argv.slice(FIRST_ARGUMENT);
 const resumed = words.indexOf("--resume") + NEXT;
@@ -42,9 +52,18 @@ function isAlive(sessionFile: string): boolean {
   }
 }
 
+function pidDomain(): string {
+  try {
+    const machine = readFileSync("/etc/machine-id", "utf8").trim();
+    return `linux:${machine}:${readlinkSync("/proc/self/ns/pid")}`;
+  } catch {
+    return "";
+  }
+}
+
 function writeSession(turn: Readonly<Record<string, unknown>>): void {
   const shared = { cwd: process.cwd(), kind: "bg", messagingSocketPath: socket, peerProtocol: 1 };
-  const session = { ...shared, jobId: sessionId, pid: process.pid, sessionId, ...turn };
+  const session = { ...shared, jobId: sessionId, pid: process.pid, pidDomain: pidDomain(), sessionId, ...turn };
   writeFileSync(path.join(sessions, `${String(process.pid)}.json`), JSON.stringify(session));
 }
 
@@ -115,19 +134,59 @@ function goToBackground(): void {
   process.stdout.write(`backgrounded · ${sessionId}\n`);
 }
 
+function isOpenElsewhere(kind: string): boolean {
+  const own = pidDomain();
+  return readdirSync(sessions)
+    .map((name) => readFileSync(path.join(sessions, name), "utf8"))
+    .some(
+      (file) =>
+        file.includes(`"kind":"${kind}"`) &&
+        file.includes(`"sessionId":"${sessionId}"`) &&
+        file.includes('"pidDomain":') &&
+        !file.includes(`"pidDomain":"${own}"`),
+    );
+}
+
+interface CopyReason {
+  readonly applies: boolean;
+  readonly why: string;
+}
+
+function whyCopied(): readonly string[] {
+  const isUp = isOpenElsewhere("bg") || readdirSync(sessions).some((name) => isAlive(name));
+  const isGivenFlags = isMarked("copies") || (existsSync(job) && flags.length > NOTHING);
+  const reasons: readonly CopyReason[] = [
+    { applies: isOpenElsewhere("interactive"), why: "is open in another Claude Code process, so this" },
+    { applies: isUp, why: "is already running in the background, so this" },
+    { applies: isGivenFlags, why: "keeps its own saved options, so the flags you passed" },
+  ];
+  return reasons.filter(({ applies }: CopyReason) => applies).map(({ why }: CopyReason) => why);
+}
+
 function startSession(): void {
   const prompt = readFileSync(STDIN, "utf8");
   log({ environment: execFileSync("env", { encoding: "utf8" }), event: "start", flags, prompt });
-  const refused = isMarked("copies") || (existsSync(job) && flags.length > NOTHING);
-  if (refused || readdirSync(sessions).some((name) => isAlive(name))) {
-    process.stdout.write("note: this started a copy as 0aad7dd5.\n");
+  const [why = ""] = whyCopied();
+  if (why !== "") {
+    process.stdout.write(
+      `note: session ${sessionId} ${why} started a copy as ${COPY}. The original conversation is unchanged.\n`,
+    );
     return;
   }
   goToBackground();
 }
 
+function stopSession(): void {
+  log({ event: "stop", flags: words });
+  if (isMarked("unstoppable")) {
+    process.exitCode = FAILED;
+  }
+}
+
 if (words.includes("--session")) {
   await runSession();
+} else if (words.includes("stop")) {
+  stopSession();
 } else if (isMarked("broken")) {
   process.exitCode = FAILED;
 } else if (isMarked("untrusted")) {

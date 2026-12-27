@@ -75,4 +75,4 @@ function commandOf(woken: Woken): Effect.Effect<ChildProcess.Command, never, Liv
   });
 }
 
-export { type Woken, commandOf };
+export { type Woken, commandOf, runEnvironment };
