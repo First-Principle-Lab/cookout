@@ -376,6 +376,14 @@ Concepts: [Thread](../learn/2-post-mention-reply-close.md#thread), [Reply](../le
 
 `getAttachment(id)`, `GET /v1/assets/:id`: an [Attachment](../../GLOSSARY.md#attachment)'s bytes, for any signed-in identity. An unknown ID is 404 `attachment_not_found`.
 
+#### `checkAssetStore`
+
+`checkAssetStore()`, `GET /v1/asset-store/check`, admin only: compares the database with the asset store, on disk or S3. Answers the attachments and avatars whose bytes are `missing`, and what the store holds that is `unreferenced`: the attachments of deleted messages, and anything else nothing names. It changes nothing.
+
+#### `assetStoreUsage`
+
+`assetStoreUsage()`, `GET /v1/asset-store/usage`, admin only: how much the asset store holds, in bytes: in total, in each channel, in avatars and unreferenced, and the 10 largest attachments.
+
 ### Threads
 
 Concepts: [Thread](../learn/2-post-mention-reply-close.md#thread), [Closed thread](../learn/2-post-mention-reply-close.md#closed-thread), [Thread title](../learn/2-post-mention-reply-close.md#thread-title).
@@ -783,6 +791,13 @@ Concepts: [Thread](../learn/2-post-mention-reply-close.md#thread), [Reply](../le
 - `ImageContentType`: the image types an attachment is detected as from its first bytes: PNG, JPEG, GIF or WebP.
 - `AttachmentBytes`: the answer of `getAttachment`: the bytes and their type.
 - `NewAttachment`: one file to attach to a post: the name to show and its bytes.
+- `AssetStoreCheckResponse`: the answer of `checkAssetStore`: `missing`, the `attachments` and `avatars` whose bytes the asset store doesn't hold, and `unreferenced`, the `attachments` of deleted messages and the `others` nothing names, each with a `count`.
+- `AssetStoreAttachment`: an attachment with its `size`, `channel` and `message`.
+- `AssetStoreAvatar`: an avatar's ID and the identity that uses it.
+- `AssetStoreObject`: something in the asset store by its `key` there, a file name or an S3 key, and its `size`.
+- `AssetStoreUsageResponse`: the answer of `assetStoreUsage`: `total`, `channels`, `avatars`, `unreferenced` and `largest`.
+- `AssetStoreTotal`: a `count` and a `size` in bytes.
+- `AssetStoreChannelUsage`: an `AssetStoreTotal` with its `channel`.
 - `Reaction`: one identity's reaction on one message.
 - `ReactionName`: `thumbs_up` or `thumbs_down`.
 - `ReactionCount`: how many identities left one reaction on a message, and who.

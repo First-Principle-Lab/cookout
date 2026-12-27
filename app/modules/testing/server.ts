@@ -12,7 +12,8 @@
  * test is about the process itself, since each spawn costs a cold start. That process, and the fake wake command's,
  * is a bundle the `server` project's global setup builds from the current source once per test run (#1158), not the package's `dist/`, which a run can't tell is current, nor the web tests' server bundle, which the two projects' setups would race to build, nor only on CI, which would let a local run and a CI run differ;
  * `watchCookout` and `watchCookoutBinary` read a long-running command's
- * stdout line by line, and `signalWatchBinary` sends a started `cookout watch` process SIGTERM and times, on the
+ * stdout line by line, `linesLogged` runs an effect and gives what it logged, a started server's `untilPrinted` waits
+ * for the first stdout lines that hold a text, and `signalWatchBinary` sends a started `cookout watch` process SIGTERM and times, on the
  * live clock, how long it takes to exit.
  * Tests run effects with `@effect/vitest`, which provides `TestClock`: a
  * test cookout starts at `testStartTime`, and an agent session token's expiry moves with it.
@@ -73,7 +74,7 @@ export {
   startServe,
   watchCookout,
 } from "./lib/server/command-line.ts";
-export type { Watched } from "./lib/server/console-lines.ts";
+export { type Watched, linesLogged } from "./lib/server/console-lines.ts";
 export { interruptCookout } from "./lib/server/cli-interrupt.ts";
 export {
   type DevProcess,
