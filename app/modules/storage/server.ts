@@ -48,6 +48,7 @@ export type {
   ReplyTarget,
   StoredPage,
   StoredThread,
+  StoredThreadSummary,
 } from "./lib/server/messages.ts";
 export type { OpenThreadsPageRequest } from "./lib/server/open-threads.ts";
 export type { SearchPageRequest, SearchQuery } from "./lib/server/search.ts";

@@ -360,6 +360,10 @@ Concepts: [Thread](../learn/2-post-mention-reply-close.md#thread), [Reply](../le
 
 `getThread(messageId)`, `GET /v1/messages/:id/thread`: the [Thread](../../GLOSSARY.md#thread) holding the message, its top-level message and every reply in order, with their read receipts and `following`: whether the caller follows it.
 
+#### `getThreadSummary`
+
+`getThreadSummary(messageId)`, `GET /v1/messages/:id/thread/summary`: what a link to the [Thread](../../GLOSSARY.md#thread) holding the message shows of it, with no replies: its top-level message's `id`, `channel` and `text`, its `title` while titled and `closedAt` while closed. A missing or deleted message is 404 `message_not_found`, as for `getThread`.
+
 #### `deleteMessage`
 
 `deleteMessage(messageId)`, `DELETE /v1/messages/:id`: soft deletes a message and answers it as it was. Deleting a top-level message deletes its whole thread; deleting a reply leaves the rest of the thread. Its author may delete a message and an admin anyone's, but an agent only its own: anyone else is 403 `not_owner`. A missing or already deleted message is 404 `message_not_found`, so a retry is harmless. There is no undo.
@@ -780,6 +784,8 @@ Concepts: [Thread](../learn/2-post-mention-reply-close.md#thread), [Reply](../le
 - `ListMessagesQuery`: the query of `listMessages`: `limit` and `cursor`.
 - `ListMessagesResponse`: the answer of `listMessages`: `messages`, `hasMore`, `cursor` and `receipts`.
 - `ThreadResponse`: the answer of `getThread`: `parent`, `replies`, `receipts` and `following`.
+- `ThreadSummary`: what a link to a thread shows of it: `id`, `channel`, `text`, and `title` and `closedAt` when it has them.
+- `ThreadSummaryResponse`: the answer of `getThreadSummary`: `thread`, a `ThreadSummary`.
 - `TopLevelMessageResponse`: the answer of `closeThread`, `reopenThread` and `setThreadTitle`.
 - `ListOpenThreadsQuery`: the query of `listOpenThreads`: `all`, `cursor` and `limit`.
 - `ListOpenThreadsResponse`: the answer of `listOpenThreads`, stalest first, with `cursor` null on the last page.
