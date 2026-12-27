@@ -86,7 +86,9 @@ const startCommand = Command.make("start", { memory: wakeRunMemoryFlag }, ({ mem
       "Linux with a systemd user session, each wake run starts under systemd-run --user --scope with a memory cap on " +
       "its whole process tree, 8G unless --wake-run-memory says otherwise; a run the cap stops exits with reason " +
       "memory-cap and its mentions are undelivered at once, until cookout runner redeliver. Without systemd-run, " +
-      "runs go uncapped, with one wake-run-memory-uncapped event in the runner log as it starts. " +
+      "runs go uncapped, with one wake-run-memory-uncapped event in the runner log as it starts. A wake command with " +
+      "claude --bg starts a background session that stays up after its turn and through a runner restart: its run " +
+      "ends with the turn, the cap stays on the session, and the runner never stops it. " +
       "`cookout runner stop` ends it with exit code 0, and `cookout runner restart` starts it again in this process.",
   ),
 );
