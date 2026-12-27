@@ -1,23 +1,15 @@
-import type { ChannelName, MessageId, TopLevelMessage } from "../../sdk/index.ts";
-import { isThreadDeleted } from "./thread-deleted.ts";
-import { useSyncExternalStore } from "react";
-import { useThreadRead } from "./use-board.ts";
+import type { ChannelName, MessageId, ThreadSummary } from "../../sdk/index.ts";
+import { useThreadSummary } from "./use-board.ts";
 
 interface LinkedPlace {
   readonly channel: ChannelName;
   readonly id: MessageId;
 }
 
-export function useLinkedThread(place: LinkedPlace): TopLevelMessage | null {
-  const read = useThreadRead({ place });
-  const state = useSyncExternalStore(read.subscribe, read.snapshot);
-  if (
-    state.status !== "loaded" ||
-    isThreadDeleted(state) ||
-    state.parent.id !== place.id ||
-    state.parent.channel !== place.channel
-  ) {
+export function useLinkedThread({ channel, id }: LinkedPlace): ThreadSummary | null {
+  const summary = useThreadSummary(id);
+  if (summary === null || summary.id !== id || summary.channel !== channel) {
     return null;
   }
-  return state.parent;
+  return summary;
 }

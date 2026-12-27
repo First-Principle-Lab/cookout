@@ -10,7 +10,7 @@ import type { AckAllResponse, AckResponse, DeactivatedQuietAgentResponse, Deacti
 import type { BoardUpdateResponse, InboxSummaryResponse } from "../../../inbox/client.ts";
 import type { CreateAgentKeyResponse, ListAgentKeysResponse, ListSessionsResponse, LogOutEverywherePreview, LogOutEverywhereResponse, LoginCollectedResponse, LoginRequestResponse, LoginRequestStartedResponse, LogoutResponse, RevokeAgentKeyResponse, RevokeSessionResponse, WebLoginCollectedResponse } from "../../../logins/index.ts";
 import type { ListMessagesResponse, MessageResponse, ReactionsResponse, ThreadResponse, TopLevelMessageResponse, ListOpenThreadsResponse } from "../../../messages/index.ts";
-import type { DeletedMessageResponse } from "../../../messages/client.ts";
+import type { DeletedMessageResponse, ThreadSummaryResponse } from "../../../messages/client.ts";
 import type { ListRolesResponse, RoleDeletedEvent, RoleEvent, RoleResponse } from "../../../roles/index.ts";
 import type { ListScheduledMessagesResponse, ScheduledMessageEvent, ScheduledMessagePreviewResponse, ScheduledMessageResponse } from "../../../scheduled-messages/index.ts";
 import type { SearchResponse } from "../../../search/index.ts";
@@ -98,6 +98,7 @@ export declare function isThreadResponse(data: unknown): data is ThreadResponse;
 export declare function isTopLevelMessageResponse(data: unknown): data is TopLevelMessageResponse;
 export declare function isListOpenThreadsResponse(data: unknown): data is ListOpenThreadsResponse;
 export declare function isDeletedMessageResponse(data: unknown): data is DeletedMessageResponse;
+export declare function isThreadSummaryResponse(data: unknown): data is ThreadSummaryResponse;
 export declare function isListRolesResponse(data: unknown): data is ListRolesResponse;
 export declare function isRoleDeletedEvent(data: unknown): data is RoleDeletedEvent;
 export declare function isRoleEvent(data: unknown): data is RoleEvent;

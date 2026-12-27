@@ -12,6 +12,7 @@ import type {
   OpenThreadCalls,
   ScheduledMessageCalls,
   SearchCalls,
+  ThreadSummaryCalls,
 } from "../../messages/client.ts";
 import type { IdentityMessageCountResponse, IdentityResponse } from "../../identities/index.ts";
 import type { AgentApprovalCalls } from "./agent-sessions.ts";
@@ -43,6 +44,7 @@ export type CallGroups = LoginCalls &
   OpenThreadCalls &
   SearchCalls &
   ScheduledMessageCalls &
+  ThreadSummaryCalls &
   TriggerCalls &
   Pick<EventCalls, "presence" | "startWakeRun" | "endWakeRun" | "failWakeRun">;
 export type { IdentityDeletionCalls };

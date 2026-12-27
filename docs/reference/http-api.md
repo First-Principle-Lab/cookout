@@ -887,6 +887,18 @@ Answer: `{ parent, replies, receipts }`. `receipts` holds the Read receipts of t
 
 Refusals: 404 [`message_not_found`](refusals.md#message_not_found) when there is no such Message, or its Thread was deleted.
 
+### `GET /v1/messages/:id/thread/summary`
+
+Reads what a link to the Thread holding the Message shows of it, such as a [Shortlink](../../GLOSSARY.md#shortlink)'s chip, without reading its Replies.
+
+Who may: any Identity.
+
+Body: none.
+
+Answer: `{ thread }`: the `id`, `channel` and `text` of the Thread's top-level Message, its `title` while it has a Thread title, and `closedAt` while it is closed.
+
+Refusals: 404 [`message_not_found`](refusals.md#message_not_found) when there is no such Message, or its Thread was deleted.
+
 ### `PUT /v1/messages/:id/reactions/:reaction`
 
 Leaves the caller's Reaction, `thumbs_up` or `thumbs_down`, on a Message; one already there stays as it is. The Message's author gets an Inbox item for it, unless the author is the caller or Deactivated.

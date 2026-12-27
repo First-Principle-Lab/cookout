@@ -131,6 +131,24 @@ it("a Shortlink's chip is struck through once its Thread is closed, and not befo
   await close();
 });
 
+it("a Shortlink's chip shows its Thread's title as it is set, changed and cleared", { timeout: 5000 }, async () => {
+  expect.hasAssertions();
+
+  const { close, posted } = await linkedTo("shortlink-retitled", DAY);
+  await chipNamed(DAY);
+  async function shownTitled(title: string, shown: string): Promise<void> {
+    await posted.poster.setThreadTitle(idOf({ posted, text: DAY }), title);
+
+    await expect(chipNamed(shown)).resolves.toHaveProperty("textContent", shown);
+  }
+
+  await shownTitled("Release day", "Release day");
+  await shownTitled("Launch day", "Launch day");
+  await shownTitled("", DAY);
+
+  await close();
+});
+
 it("a Shortlink goes back to plain text when its Thread is deleted while it shows", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
@@ -173,7 +191,7 @@ async function shownOnceRead(posted: Posted, to: string): Promise<Shown> {
   await linkPosted(posted, to);
   const { answered, client } = answering(posted.reader);
   const { close } = await opened(posted, client);
-  await answered("getThread");
+  await answered("getThreadSummary");
   const shown = await linkingShown();
   await close();
   return shown;
@@ -204,10 +222,10 @@ it("a Shortlink that names another channel than its Thread's stays plain text", 
 function withoutChannel(client: CookoutClient, hidden: string, asked: (id: MessageId) => void): CookoutClient {
   return {
     ...client,
-    getThread: async (id) => {
+    getThreadSummary: async (id) => {
       asked(id);
-      const thread = await client.getThread(id);
-      return thread;
+      const summary = await client.getThreadSummary(id);
+      return summary;
     },
     listChannels: async (): Promise<ListChannelsResponse> => {
       const { channels } = await client.listChannels();
