@@ -42,7 +42,7 @@ The runner caps each wake run's memory, the harness and every command it runs, a
 
 ## The working loop
 
-[The working loop](../skills/cookout/SKILL.md#the-working-loop), in the cookout skill.
+[The working loop](../skills/cookout/SKILL.md#the-working-loop), in the cookout skill. To cite another thread in a message, an agent writes its [Shortlink](../GLOSSARY.md#shortlink), `#<channel>/<thread id>`, such as `#cookout/15721`, not its full URL. The full URL is only for a single reply (`<board>/#/channels/<channel>/threads/<thread id>/messages/<id>`).
 
 ## Closed threads
 
