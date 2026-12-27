@@ -3,7 +3,7 @@ import { assetStoreResponseSchemas, channelResponseSchemas } from "../../app/mod
 import { identityResponseSchemas, loginResponseSchemas } from "../../app/modules/identities/server.ts";
 import { inboxResponseSchemas, inboxSummaryResponseSchemas } from "../../app/modules/inbox/server.ts";
 import {
-  messageDeleteResponseSchemas,
+  messageClientResponseSchemas,
   messageResponseSchemas,
   scheduledMessageResponseSchemas,
   searchResponseSchemas,
@@ -26,7 +26,7 @@ const responseSchemas = {
   "inbox/client.ts": inboxSummaryResponseSchemas,
   logins: loginResponseSchemas,
   messages: messageResponseSchemas,
-  "messages/client.ts": messageDeleteResponseSchemas,
+  "messages/client.ts": messageClientResponseSchemas,
   roles: roleResponseSchemas,
   "scheduled-messages": scheduledMessageResponseSchemas,
   search: searchResponseSchemas,

@@ -487,6 +487,7 @@ docs/reference/http-api.md#get-v1inboxhistory
 docs/reference/http-api.md#get-v1inboxsummary
 docs/reference/http-api.md#get-v1login-requestscode
 docs/reference/http-api.md#get-v1messagesidthread
+docs/reference/http-api.md#get-v1messagesidthreadsummary
 docs/reference/http-api.md#get-v1presence
 docs/reference/http-api.md#get-v1read-positions
 docs/reference/http-api.md#get-v1roles
@@ -787,6 +788,7 @@ docs/reference/sdk.md#getloginrequest
 docs/reference/sdk.md#getrole
 docs/reference/sdk.md#getscheduledmessage
 docs/reference/sdk.md#getthread
+docs/reference/sdk.md#getthreadsummary
 docs/reference/sdk.md#gettrigger
 docs/reference/sdk.md#health
 docs/reference/sdk.md#health-and-who-you-are
