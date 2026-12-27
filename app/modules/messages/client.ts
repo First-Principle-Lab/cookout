@@ -33,6 +33,7 @@ export interface AttachmentCalls {
   readonly getAttachment: (id: AttachmentId) => Promise<AttachmentBytes>;
 }
 
+export type { AssetStoreCalls } from "../asset-store/index.ts";
 export type { ScheduledMessageCalls } from "../scheduled-messages/client.ts";
 
 /** The answer to deleting a message: the message as it was just before, a top-level message with its counts. */

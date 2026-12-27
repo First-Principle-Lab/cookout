@@ -255,4 +255,4 @@ export {
   withKnownMentions,
 };
 
-export { attachmentIn } from "./attachments.ts";
+export { attachmentIn, storedAttachmentsIn } from "./attachments.ts";

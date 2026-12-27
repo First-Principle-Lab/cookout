@@ -1,4 +1,5 @@
 import type {
+  AssetStoreCalls,
   AttachmentCalls,
   ClosedThreadCalls,
   DeletedMessageResponse,
@@ -39,10 +40,17 @@ import {
 import { openThreadsPath, searchQueryParam } from "../../messages/client.ts";
 import type { ClientConnection } from "./request.ts";
 import type { CreateMessageRequest } from "./attachments.ts";
+import { assetStoreCalls } from "./asset-store.ts";
 import { searchPath } from "../../search/index.ts";
 import { send } from "./request.ts";
 
-interface MessageCalls extends AttachmentCalls, ClosedThreadCalls, MessageDeleteCalls, OpenThreadCalls, SearchCalls {
+interface MessageCalls
+  extends AssetStoreCalls,
+    AttachmentCalls,
+    ClosedThreadCalls,
+    MessageDeleteCalls,
+    OpenThreadCalls,
+    SearchCalls {
   readonly createMessage: (request: CreateMessageRequest) => Promise<MessageResponse>;
   readonly listMessages: (channel: string, query?: ListMessagesQuery) => Promise<ListMessagesResponse>;
   readonly getThread: (messageId: MessageId) => Promise<ThreadResponse>;
@@ -105,6 +113,7 @@ function allQuery(all: boolean | undefined): { readonly all?: "true" } {
 
 function messageCalls(server: ClientConnection): MessageCalls {
   return {
+    ...assetStoreCalls(server),
     ...attachmentCalls(server),
     closeThread: closedCall(server, "PUT"),
     createMessage: async (request) => {

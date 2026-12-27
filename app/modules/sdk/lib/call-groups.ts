@@ -5,6 +5,7 @@ import type {
   OfflineAlertsCalls,
 } from "../../identities/client.ts";
 import type {
+  AssetStoreCalls,
   AttachmentCalls,
   ClosedThreadCalls,
   MessageDeleteCalls,
@@ -29,6 +30,7 @@ interface IdentityDeletionCalls {
 export type CallGroups = LoginCalls &
   AgentApprovalCalls &
   AgentCreationCalls<IdentityResponse> &
+  AssetStoreCalls &
   AttachmentCalls &
   ChannelCalls &
   RoleCalls &

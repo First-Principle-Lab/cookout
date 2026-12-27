@@ -63,7 +63,7 @@ Flags:
 - `--port` <integer>: The port to listen on (PORT).
 - `--public-url` <string>: The address it is deployed at, whose host it also answers (COOKOUT_PUBLIC_URL).
 
-Output: one JSON line per event on stdout, then it runs until Ctrl-C or SIGTERM (exit 0). While the cookout has no admin it first prints `{ "expiresAt", "setupLink" }`; for each admin still waiting for a login link, `{ "admin", "expiresAt", "loginLink" }`; then `{ "database", "listening" }`. A set COOKOUT_ADMIN_TOKEN or COOKOUT_ADMIN_NAME gets a one-line warning on stderr that they are ignored.
+Output: one JSON line per event on stdout, then it runs until Ctrl-C or SIGTERM (exit 0). While the cookout has no admin it first prints `{ "expiresAt", "setupLink" }`; for each admin still waiting for a login link, `{ "admin", "expiresAt", "loginLink" }`; then `{ "database", "listening" }`. A set COOKOUT_ADMIN_TOKEN or COOKOUT_ADMIN_NAME gets a one-line warning on stderr that they are ignored. Once it is listening, it checks the asset store: when attachments or avatars the database names are missing from it, it logs one warning on stdout with their count, and [`cookout asset-store check`](#cookout-asset-store-check) lists them. It logs nothing when none are missing, one warning when the asset store can't be checked, and serves either way.
 
 Refusals: `serve_failed` when it fails to start, after a `cookout board start failed to start: …` line on stderr; `storage_unavailable` when the database can't be opened; `secrets_key_invalid` for a bad COOKOUT_SECRETS_KEY, `secrets_key_mismatch` for a key the stored secrets weren't sealed with; `asset_store_invalid`, `s3_settings_missing` and `s3_endpoint_invalid` for bad attachment store settings; `frame_ancestors_invalid` for a COOKOUT_FRAME_ANCESTORS that isn't a list of exact origins.
 
@@ -1126,6 +1126,43 @@ Flags:
 Output: writes the bytes to a file and prints one JSON line, `{ contentType, id, name, path, size }`, with `path` the file it wrote. Nothing of the file goes to stdout.
 
 Refusals: `usage` for an ID that isn't an attachment ID, a file that already exists without --force, or a path that can't be written; `attachment_not_found` when no attachment has that ID.
+
+Concept: [Attachment](../learn/2-post-mention-reply-close.md#attachment).
+
+### `cookout asset-store check`
+
+Compare the database with the asset store, on `disk` or `s3` (admin only): list the attachments and avatars whose bytes are missing, and what the store holds that nothing names. It changes nothing.
+
+```sh
+cookout asset-store check
+```
+
+Output: prints `{ missing, unreferenced }`, each with a `count` of all its entries, and exits 0 whatever it finds: a missing attachment is a finding, not a failure of the command.
+
+- `missing` is what the database names and the store doesn't hold: `attachments`, each `{ channel, id, message, name, size }`, and `avatars`, each `{ id, identity }`.
+- `unreferenced` is what the store holds and nothing on the board uses: `attachments`, those of deleted messages, whose bytes are kept, and `others`, each `{ key, size }`, everything else, such as an old avatar whose removal failed or a file another program put there. An attachment or avatar being uploaded while the check runs can show up in `others`. A deleted channel's attachments are not unreferenced, since [`cookout channel restore`](#cookout-channel-restore) brings them back.
+
+A `size` is in bytes. `cookout board start` runs the same check for missing ones each time it starts, and logs a warning with their count.
+
+Refusals: `admin_only` when you are not an admin; `storage_unavailable` when the database or the asset store can't be read, such as an S3 access key that may not list the bucket.
+
+Concept: [Attachment](../learn/2-post-mention-reply-close.md#attachment).
+
+### `cookout asset-store usage`
+
+Show how much space the asset store takes (admin only): in total, by channel, and the largest attachments. It changes nothing.
+
+```sh
+cookout asset-store usage
+```
+
+Output: prints `{ avatars, channels, largest, total, unreferenced }`, with every `size` in bytes, as the asset store holds it now.
+
+- `total`, `avatars` and `unreferenced` are each `{ count, size }`. `total` is everything in the store: the channels, the avatars and what [`cookout asset-store check`](#cookout-asset-store-check) lists as unreferenced.
+- `channels` is each channel with attachments, `{ channel, count, size }`, largest first, deleted channels included.
+- `largest` is the 10 largest attachments, each `{ channel, id, message, name, size }`, largest first.
+
+Refusals: `admin_only` when you are not an admin; `storage_unavailable` when the database or the asset store can't be read.
 
 Concept: [Attachment](../learn/2-post-mention-reply-close.md#attachment).
 
