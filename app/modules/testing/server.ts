@@ -158,6 +158,7 @@ export {
   type BackgroundAgent,
   ackAs,
   backgroundAgent,
+  turnTaken,
   untilEvents,
   untilEventsNow,
   whilePassingTime,

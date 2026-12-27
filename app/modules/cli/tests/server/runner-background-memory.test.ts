@@ -3,8 +3,10 @@ import {
   backgroundAgent,
   commandLineServices,
   mention,
+  runCookout,
   stubSystemdRun,
   testCookout,
+  turnTaken,
   untilEvents,
   whilePassingTime,
   wokenOnce,
@@ -20,6 +22,8 @@ const FAILED = 1;
 const KILLED = 137;
 const EXECUTABLE = 0o755;
 const SUCCESS = 0;
+const TWO = 2;
+const SEEN = TestClock.withLive(Effect.sleep("200 millis"));
 const POLL = Schedule.spaced("20 millis");
 const PASS_THROUGH = '#!/bin/sh\nwhile [ "$1" != "--" ]; do shift; done\nshift\nexec "$@"\n';
 
@@ -87,5 +91,38 @@ it.effect("a session systemd won't cap goes on uncapped, and the log says why", 
 
     expect(uncapped).toMatchObject([{ messages: [id], reason: "busctl exited 1: no bus" }]);
     expect(calls).toContain("MemoryMax t 1048576 ");
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("a session that is up but hasn't taken its prompt yet keeps its wake run going", () =>
+  Effect.gen(function* notStartedYet() {
+    const systemd = yield* systemdWith(SUCCESS);
+    const live = yield* backgroundAgent({ env: { PATH: systemd.bin } });
+    yield* live.claude.mark("slow");
+    const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
+    yield* whilePassingTime(systemd.called);
+    const { stdout } = yield* runCookout({
+      args: ["runner", "status"],
+      env: { COOKOUT_STATE_DIR: live.on.folder },
+    });
+    yield* live.claude.mark("prompt");
+    yield* turnTaken({ id, live });
+
+    expect(stdout).toContain("running a wake run");
+  }).pipe(Effect.provide([testCookout(), commandLineServices])),
+);
+
+it.effect("an uncapped session that dies mid-turn ends its wake run, and its unread mention starts it again", () =>
+  Effect.gen(function* diedUncapped() {
+    const live = yield* backgroundAgent({});
+    const id = yield* mention({ ada: live.on.ada, text: "@brigid hello" });
+    const { pid = SUCCESS } = yield* live.claude.until("turn");
+    yield* whilePassingTime(SEEN);
+    yield* live.claude.kill(pid);
+    const exits = yield* untilEvents({ live, type: "exit" });
+    const again = yield* whilePassingTime(live.claude.until("start", TWO));
+
+    expect(exits).toMatchObject([{ exitCode: SUCCESS, messages: [id] }]);
+    expect(again.prompt).toContain(`"id":${String(id)},`);
   }).pipe(Effect.provide([testCookout(), commandLineServices])),
 );

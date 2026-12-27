@@ -69,6 +69,9 @@ function listen(): void {
 async function takeTurn(): Promise<void> {
   writeSession({ status: "idle" });
   await sleep(START_MILLIS);
+  if (isMarked("slow")) {
+    await untilMarked("prompt");
+  }
   writeSession({ promptedAt: 1, status: "busy" });
   log({ event: "turn", pid: process.pid });
   await untilMarked("end-turn");

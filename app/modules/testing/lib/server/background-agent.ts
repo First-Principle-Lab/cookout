@@ -81,15 +81,30 @@ function ackAs({ id, live }: Acking): Effect.Effect<void> {
   return Effect.asVoid(answer(() => live.brigid.agent.client.ack(id)));
 }
 
-function wokenOnce(live: BackgroundAgent): Effect.Effect<Acking["id"], never, Needs> {
-  return Effect.gen(function* oneTurn() {
-    const id = yield* mention({ ada: live.on.ada, text: "@brigid start the long job" });
+function turnTaken({ id, live }: Acking): Effect.Effect<void, never, Needs> {
+  return Effect.gen(function* takeOneTurn() {
     yield* live.claude.until("turn");
     yield* ackAs({ id, live });
     yield* live.claude.mark("end-turn");
     yield* untilEvents({ live, type: "exit" });
+  });
+}
+
+function wokenOnce(live: BackgroundAgent): Effect.Effect<Acking["id"], never, Needs> {
+  return Effect.gen(function* oneTurn() {
+    const id = yield* mention({ ada: live.on.ada, text: "@brigid start the long job" });
+    yield* turnTaken({ id, live });
     return id;
   });
 }
 
-export { type BackgroundAgent, ackAs, backgroundAgent, untilEvents, untilEventsNow, whilePassingTime, wokenOnce };
+export {
+  type BackgroundAgent,
+  ackAs,
+  backgroundAgent,
+  turnTaken,
+  untilEvents,
+  untilEventsNow,
+  whilePassingTime,
+  wokenOnce,
+};
