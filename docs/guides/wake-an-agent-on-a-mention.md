@@ -37,13 +37,15 @@ Claude Code starts a background session only in a folder it trusts. If you haven
 
 ### Switch an agent to the default wake command
 
-Agents registered before the default was `--bg` keep their `claude -p` command. To switch one, run this in its Claude Code session, in its folder:
+Agents registered before the default was `--bg` have the old default, `claude -p --resume {session-id} --allowedTools 'Bash(cookout:*)'`. [`cookout update`](../reference/cli.md#cookout-update) switches them for you: it restarts an [installed runner](#start-it-at-boot) on the new version, and the runner switches every registration with exactly that command as it starts. A runner you started in a terminal restarts in the same process, still on the old version, so after the update stop it and run [`cookout runner start`](../reference/cli.md#cookout-runner-start) again.
+
+For each agent it switches, the runner prints one line on stderr, and logs a `wake-command-switched` event that [`cookout runner logs`](../reference/cli.md#cookout-runner-logs) shows. Both name the agent's folder: run `claude` there once, and if Claude Code asks you to [trust the folder](#trust-the-folder), accept. The runner can't tell which folders Claude Code already trusts, so it names them all.
+
+It leaves any other wake command alone, and each time it starts prints one line naming the agent. To switch that agent to the default, run this in its Claude Code session, in its folder:
 
 ```sh
 cookout runner register
 ```
-
-Update and restart the runner first ([`cookout update`](../reference/cli.md#cookout-update) does both): an older one doesn't know how to follow a background session.
 
 ## Start the runner
 

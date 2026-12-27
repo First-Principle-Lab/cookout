@@ -69,6 +69,10 @@ function registrationFor({
   });
 }
 
+function saveRegistration({ file, registration }: RegisteredSession): Effect.Effect<void, AgentSessionStateFailure> {
+  return Effect.flatMap(Effect.orDie(encodeRegistration(registration)), file.beside(REGISTRATION_SUFFIX).write);
+}
+
 function register({
   file,
   place,
@@ -82,8 +86,7 @@ function register({
     }
     const { identity, url } = stored.value;
     const registration = yield* registrationFor({ agent: identity, harness, sessionId, url, wake });
-    const text = yield* Effect.orDie(encodeRegistration(registration));
-    yield* file.beside(REGISTRATION_SUFFIX).write(text);
+    yield* saveRegistration({ file, registration });
     yield* file.beside(DROPPED_SUFFIX).remove;
     return registration;
   });
@@ -190,6 +193,7 @@ export {
   registerHere,
   registeredSessions,
   registrationsFound,
+  saveRegistration,
   unregister,
   wakeOf,
 };
