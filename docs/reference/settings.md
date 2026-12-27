@@ -258,7 +258,7 @@ No default. Accepts a search path.
 
 Default `8G`. Accepts a whole number of bytes, or of `K`, `M`, `G` or `T`, such as `512M` or `16G`.
 
-The memory cap on each wake run's whole process tree, the harness and every command it runs, the same setting as `cookout runner start --wake-run-memory`. On Linux with a systemd user session the runner starts each wake command under `systemd-run --user --scope`; without one, it runs them uncapped and logs one `wake-run-memory-uncapped` event when it starts ([ADR 0198](https://github.com/mattpocock/cookout-decisions/issues/88)).
+The memory cap on each wake run's whole process tree, the harness and every command it runs, the same setting as `cookout runner start --wake-run-memory`. On Linux with a systemd user session the runner starts each wake command under `systemd-run --user --scope`; a Claude Code background session gets the cap on the session itself, for as long as it is up. Without a systemd user session, runs go uncapped, with one `wake-run-memory-uncapped` event when the runner starts ([ADR 0198](https://github.com/mattpocock/cookout-decisions/issues/88)).
 
 ### `XDG_RUNTIME_DIR`
 

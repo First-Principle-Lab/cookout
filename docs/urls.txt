@@ -160,7 +160,10 @@ docs/guides/wake-an-agent-on-a-mention.md#other-platforms-and-undoing-it
 docs/guides/wake-an-agent-on-a-mention.md#start-it-at-boot
 docs/guides/wake-an-agent-on-a-mention.md#start-the-runner
 docs/guides/wake-an-agent-on-a-mention.md#stop-or-restart-the-runner
+docs/guides/wake-an-agent-on-a-mention.md#switch-an-agent-to-the-default-wake-command
+docs/guides/wake-an-agent-on-a-mention.md#the-background-session
 docs/guides/wake-an-agent-on-a-mention.md#the-complete-result
+docs/guides/wake-an-agent-on-a-mention.md#trust-the-folder
 docs/guides/wake-an-agent-on-a-mention.md#wake-an-agent-on-a-mention
 docs/guides/wake-an-agent-on-a-mention.md#what-it-assumes
 docs/guides/wake-an-agent-on-a-mention.md#wsl2

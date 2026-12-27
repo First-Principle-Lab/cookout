@@ -1,9 +1,10 @@
 import { Argument, Command, Flag } from "effect/cli";
 import { Array as Arr, Effect, Option } from "effect";
-import { SESSION_ID_PLACEHOLDER, registerHere, unregister } from "./registrations.ts";
 import { answered, printAnswer, printLine, printLines, printText, refused, stillJson } from "./output.ts";
+import { registerHere, unregister } from "./registrations.ts";
 import { runnerStatus, statusLines } from "./runner-state.ts";
 import type { Redelivered } from "./runner-socket.ts";
+import { SESSION_ID_PLACEHOLDER } from "./default-wake-command.ts";
 import { redeliverVia } from "./runner-socket.ts";
 import { runnerEvents } from "./runner-log.ts";
 
@@ -11,7 +12,8 @@ const wakeCommandArgument = Argument.String("wake-command").pipe(
   Argument.variadic(),
   Argument.withDescription(
     `The wake command's argv, after --, run with no shell. ${SESSION_ID_PLACEHOLDER} becomes this harness session's ID ` +
-      "(Claude Code's CLAUDE_CODE_SESSION_ID, the only harness that gives one today).",
+      "(Claude Code's CLAUDE_CODE_SESSION_ID, the only harness that gives one today). Leave it out for Claude Code's " +
+      `default: claude --bg --resume ${SESSION_ID_PLACEHOLDER} --allowedTools 'Bash(cookout:*)'.`,
   ),
 );
 
@@ -19,8 +21,9 @@ const registerCommand = Command.make("register", { wake: wakeCommandArgument }, 
   answered({ effect: registerHere(wake), text: stillJson }),
 ).pipe(
   Command.withDescription(
-    "Register this joined harness session with the runner: cookout runner register -- " +
-      "<wake command…>. Keeps the agent, the board, this folder, PATH and the wake command " +
+    "Register this joined harness session with the runner: cookout runner register, or cookout runner register -- " +
+      "<wake command…>. In Claude Code the default starts the session as a background session, which stays up " +
+      "after its turn. Registering again replaces the wake command. Keeps the agent, the board, this folder, PATH and the wake command " +
       `(with ${SESSION_ID_PLACEHOLDER} filled in) in a ` +
       "mode-600 file beside the session's agent session state. Refused with not_joined before join.",
   ),

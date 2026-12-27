@@ -22,7 +22,9 @@ const SessionFileSchema = Schema.Struct({
   parkedJobId: Schema.optionalKey(Schema.String),
   peerProtocol: Schema.optionalKey(Schema.Unknown),
   pid: Schema.Int,
+  promptedAt: Schema.optionalKey(Schema.Finite),
   sessionId: Schema.String,
+  status: Schema.optionalKey(Schema.String),
 });
 
 type SessionFile = typeof SessionFileSchema.Type;
@@ -100,4 +102,4 @@ function lookUp(registration: Registration): Effect.Effect<Lookup, never, FileSy
   });
 }
 
-export { type Lookup, type SessionFile, lookUp };
+export { type Lookup, type SessionFile, claudeHome, lookUp };

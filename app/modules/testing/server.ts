@@ -39,6 +39,11 @@
  * `untilRunnerEvents` read its event log through `cookout runner logs`. `claudeCodeHome` makes a fake Claude Code
  * config folder: a session file and a real inbox socket the test reads from, its `runningAs` rewrites the session file
  * with another pid, as a session that opens or closes does, and `sentLine` and `inboxJson` read a line it got.
+ * `backgroundAgent` joins an agent whose wake command is a fake `claude --bg` and starts its runner: the fake starts a
+ * session that outlives its turn, in a config folder of its own, whose turn and background job the test ends with `mark`,
+ * and logs what it was given and what came in live. `wokenOnce` takes it through one turn, and `untilEvents` and
+ * `whilePassingTime` move the test clock while they wait, so wait with them only once the state the runner looks for is
+ * there; `untilEventsNow` waits with the clock still.
  * `fakeSystemdRun` writes a `systemd-run` that caps a wake run's memory as a systemd user scope would, for the
  * runner's `PATH`, and `allocatingWakeCommand` is a wake command that holds so many bytes until it is stopped. `stubSystemdRun` writes
  * one from a script and file mode of the test's own, such as one that exits 1 or can't be run.
@@ -148,6 +153,18 @@ export {
   inboxJson,
   sentLine,
 } from "./lib/server/claude-code-home.ts";
+export type { FakeClaude, FakeClaudeLine } from "./lib/server/fake-claude.ts";
+export {
+  type BackgroundAgent,
+  ackAs,
+  backgroundAgent,
+  turnTaken,
+  untilEvents,
+  untilEventsNow,
+  whilePassingTime,
+  wokenOnce,
+} from "./lib/server/background-agent.ts";
+export { parseLine } from "./lib/server/cli.ts";
 export { type IdentityFixtureOptions, identityFixture, identityName } from "./lib/server/identities.ts";
 export { type CuttableLink, cuttableLink } from "./lib/server/cuttable-link.ts";
 export { cuttableRelay } from "../http/server.ts";
