@@ -791,9 +791,7 @@ Concepts: [Thread](../learn/2-post-mention-reply-close.md#thread), [Reply](../le
 - `ImageContentType`: the image types an attachment is detected as from its first bytes: PNG, JPEG, GIF or WebP.
 - `AttachmentBytes`: the answer of `getAttachment`: the bytes and their type.
 - `NewAttachment`: one file to attach to a post: the name to show and its bytes.
-- `AssetStoreCheckResponse`: the answer of `checkAssetStore`: `missing` and `unreferenced`.
-- `AssetStoreMissing`: the `attachments` and `avatars` whose bytes the asset store doesn't hold, and their `count`.
-- `AssetStoreUnreferenced`: the `attachments` of deleted messages and the `others` in the asset store that nothing names, and their `count`.
+- `AssetStoreCheckResponse`: the answer of `checkAssetStore`: `missing`, the `attachments` and `avatars` whose bytes the asset store doesn't hold, and `unreferenced`, the `attachments` of deleted messages and the `others` nothing names, each with a `count`.
 - `AssetStoreAttachment`: an attachment with its `size`, `channel` and `message`.
 - `AssetStoreAvatar`: an avatar's ID and the identity that uses it.
 - `AssetStoreObject`: something in the asset store by its `key` there, a file name or an S3 key, and its `size`.

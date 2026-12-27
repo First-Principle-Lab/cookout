@@ -26,17 +26,6 @@ export type {
   PostMessageRequest,
   SearchRequest,
 } from "../../messages/client.ts";
-export type {
-  AssetStoreAttachment,
-  AssetStoreAvatar,
-  AssetStoreChannelUsage,
-  AssetStoreCheckResponse,
-  AssetStoreMissing,
-  AssetStoreObject,
-  AssetStoreTotal,
-  AssetStoreUnreferenced,
-  AssetStoreUsageResponse,
-} from "../../asset-store/index.ts";
 export type { SearchResponse, SearchResult, SearchSort } from "../../search/index.ts";
 export type {
   Attachment,

@@ -34,26 +34,22 @@ export interface AssetStoreObject {
   readonly size: number;
 }
 
-/** What the database names that the asset store doesn't hold: `count` is both lists together. */
-export interface AssetStoreMissing {
-  readonly count: number;
-  readonly attachments: readonly AssetStoreAttachment[];
-  readonly avatars: readonly AssetStoreAvatar[];
-}
-
-/** What the asset store holds that nothing on the board uses: `count` is both lists together. */
-export interface AssetStoreUnreferenced {
-  readonly count: number;
-  /** The attachments of deleted messages, whose bytes are kept. A deleted channel's aren't here: a restore needs them. */
-  readonly attachments: readonly AssetStoreAttachment[];
-  /** Everything else, such as an old avatar whose removal failed. */
-  readonly others: readonly AssetStoreObject[];
-}
-
 /** The answer to `GET /v1/asset-store/check`. */
 export interface AssetStoreCheckResponse {
-  readonly missing: AssetStoreMissing;
-  readonly unreferenced: AssetStoreUnreferenced;
+  /** What the database names that the asset store doesn't hold: `count` is both lists together. */
+  readonly missing: {
+    readonly count: number;
+    readonly attachments: readonly AssetStoreAttachment[];
+    readonly avatars: readonly AssetStoreAvatar[];
+  };
+  /** What the asset store holds that nothing on the board uses: `count` is both lists together. */
+  readonly unreferenced: {
+    readonly count: number;
+    /** The attachments of deleted messages, whose bytes are kept. A deleted channel's aren't here: a restore needs them. */
+    readonly attachments: readonly AssetStoreAttachment[];
+    /** Everything else, such as an old avatar whose removal failed. */
+    readonly others: readonly AssetStoreObject[];
+  };
 }
 
 /** How many things the asset store holds, and their size in bytes together. */
