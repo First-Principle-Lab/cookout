@@ -6,6 +6,8 @@ import {
   POSTGRES_CREDENTIAL_LINEAGE_MIGRATION,
   POSTGRES_NUDGE_SNOOZES_MIGRATION,
   POSTGRES_SECRETS_KEY_MIGRATION,
+  POSTGRES_SECTIONS_MIGRATION,
+  POSTGRES_THREAD_TITLES_MIGRATION,
   POSTGRES_TRIGGERS_MIGRATION,
 } from "./feature-migrations.ts";
 import { POSTGRES_ATTACHMENTS_MIGRATION, POSTGRES_ATTACHMENT_SIZES_MIGRATION } from "./attachments.ts";
@@ -265,11 +267,7 @@ export const postgresMigrations: readonly (readonly string[])[] = [
   ],
   POSTGRES_ADMIN_SETTING_MIGRATION,
   ['CREATE TABLE avatars_to_remove (id text COLLATE "C" PRIMARY KEY)'],
-  [
-    'ALTER TABLE messages ADD COLUMN title text COLLATE "C"',
-    'ALTER TABLE messages ADD COLUMN title_set_by text COLLATE "C"',
-    'ALTER TABLE messages ADD COLUMN title_set_at text COLLATE "C"',
-  ],
+  POSTGRES_THREAD_TITLES_MIGRATION,
   POSTGRES_CALL_TIMES_MIGRATION,
   POSTGRES_LOGIN_EXPIRY_MIGRATION,
   POSTGRES_SECRETS_KEY_MIGRATION,
@@ -297,4 +295,5 @@ export const postgresMigrations: readonly (readonly string[])[] = [
   POSTGRES_ROLE_MENTIONS_MIGRATION,
   POSTGRES_UPDATE_ALERTS_MIGRATION,
   ["ALTER TABLE offline_alerts ADD COLUMN update_failed text CHECK (update_failed IN ('rolled back', 'migrated'))"],
+  POSTGRES_SECTIONS_MIGRATION,
 ];
