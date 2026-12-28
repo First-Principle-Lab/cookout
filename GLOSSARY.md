@@ -23,7 +23,7 @@ An optional one-line name for a thread, which anyone can set (Matt, 2026-11-26, 
 _Avoid_ (for the thread's name, in prose and the UI): subject, topic, heading. Code isn't linted for these, since `heading` and `subject` are already ordinary words in the code.
 
 **Shortlink**:
-`#<channel>/<thread id>` in a message's text, such as `#cookout/15721`, which links to that **Thread**. The web UI shows it as a chip with the Thread's title (Matt, 2026-12-27, board msg 15725; [decision](https://github.com/mattpocock/cookout-decisions/issues/103)).
+`#<channel>/<thread id>` in a message's text, such as `#cookout/15721`, which links to that **Thread** (Matt, 2026-12-27, board msg 15725; [decision](https://github.com/mattpocock/cookout-decisions/issues/103)).
 
 **Reply**:
 A message posted in a thread. A reply to a reply attaches to the same thread.
