@@ -88,7 +88,7 @@ interface ChangeSectionRequest {
 }
 /**
  * All of the caller's Sections as they now stand, sent on every stream of the caller's when any session of theirs
- * changes one, or a deleted channel is restored. It replaces the Sections held before. It has no SSE `id`.
+ * changes one, or a deleted channel in one of them is restored. It replaces the Sections held before. It has no SSE `id`.
  */
 interface SectionsEvent extends SectionsResponse {
   readonly type: "sections";
