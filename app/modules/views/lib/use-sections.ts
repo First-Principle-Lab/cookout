@@ -30,7 +30,7 @@ function useSidebarChannels({ counts, route }: SidebarShowing): SidebarChannels 
   const sections = useLoadedSections();
   const open = openChannel(route);
   return useMemo(() => {
-    if (channels.status !== "loaded" || sections === null) {
+    if (channels.status === "loading" || sections === null) {
       return null;
     }
     return sidebarChannels({ channels, counts, open, sections });

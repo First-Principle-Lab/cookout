@@ -88,7 +88,9 @@ it("on a Section's header R renames it and Delete asks to delete it", { timeout:
   close();
 });
 
-it("a channel row's keys do nothing on a Section's header, nor a Section's on a row", { timeout: 10_000 }, async () => {
+it("a channel row's keys do nothing on a Section's header, nor a Section's elsewhere", {
+  timeout: 10_000,
+}, async () => {
   expect.hasAssertions();
 
   const { reader, work } = await groupedReader("web-section-scopes");
@@ -97,6 +99,7 @@ it("a channel row's keys do nothing on a Section's header, nor a Section's on a 
   const row = await channelLink(work);
   pressedOn(row, { key: "r" });
   pressedOn(row, { key: "Delete" });
+  pressedOn(await header("New Section"), { key: "r" });
 
   expect([screen.queryByRole("dialog"), screen.queryByRole("alertdialog")]).toStrictEqual([null, null]);
 
