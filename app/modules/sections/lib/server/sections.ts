@@ -1,12 +1,12 @@
+import { Array as Arr, Context, Effect, Layer, Option, Predicate, PubSub } from "effect";
 import {
   ChangeSectionRequestSchema,
   CreateSectionRequestSchema,
   PlaceChannelRequestSchema,
   SectionsResponseSchema,
 } from "./wire.ts";
-import { Context, Effect, Layer, Option, Predicate, PubSub } from "effect";
+import type { ChannelName, Section, SectionId } from "../../../channels/index.ts";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
-import type { Section, SectionId } from "../../../channels/index.ts";
 import { channelSectionPath, isChannelName, isSectionId, sectionPath, sectionsPath } from "../../../channels/index.ts";
 import { Caller } from "../../../identities/server.ts";
 import type { Refusal } from "../../../http/index.ts";
@@ -54,6 +54,15 @@ const humanOnly: Refusal = {
 
 function missingSection(asked: string): Refusal {
   return { code: "section_not_found", message: `You have no Section with the ID ${echoed(asked)}.`, status: NOT_FOUND };
+}
+
+function sectionsHolding(channel: ChannelName): (sections: readonly Section[]) => readonly Section[] {
+  return (sections) => {
+    if (Arr.some(sections, (section) => section.channels.includes(channel))) {
+      return sections;
+    }
+    return [];
+  };
 }
 
 type FoundOrNot = readonly Section[] | undefined;
@@ -186,4 +195,4 @@ const sectionRoutes: readonly Route<Caller | Sections>[] = [
   },
 ];
 
-export { Sections, sectionRoutes, sectionsLayer };
+export { Sections, sectionRoutes, sectionsHolding, sectionsLayer };

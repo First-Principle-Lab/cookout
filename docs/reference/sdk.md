@@ -672,7 +672,7 @@ Any event the stream sends, tagged by `type`, over the caller's [Live connection
 - `ReadPositionEvent`: `read-position`, the caller's new read position, the moment any session of the caller acks.
 - `ReadPositionMovedBackEvent`: `read-position-moved-back`, a read position moved back by a mark unread, replacing the one before.
 - `SubscriptionEvent`: `subscription`, the caller subscribed to or unsubscribed from a channel, in any session.
-- `SectionsEvent`: `sections`, all of the caller's Sections as they now stand, when one changes in any session or a deleted channel is restored.
+- `SectionsEvent`: `sections`, all of the caller's Sections as they now stand, when one changes in any session or a deleted channel in one of them is restored.
 - `NudgeEvent`: `nudge`, a Nudge just raised for the caller.
 - `NudgeReadEvent`: `nudge-read`, the IDs of the caller's Nudges just marked read.
 - `OfflineAlertEvent`: `offline-alert`, an alert of the caller's as it now stands: raised, back online, or read.

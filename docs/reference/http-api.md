@@ -1382,7 +1382,7 @@ Sent on every stream of the caller:
 - `read-position`: the caller's new Read position, after an Ack from any of its sessions.
 - `read-position-moved-back`: the caller's Read position moved back by Mark unread, which replaces the newer one.
 - `subscription`: the caller's subscription to a channel changed.
-- `sections`: all of the caller's Sections as they now stand, as `sections`, when one changes in any session or a deleted channel is restored.
+- `sections`: all of the caller's Sections as they now stand, as `sections`, when one changes in any session or a deleted channel in one of them is restored.
 - `offline-alert`: an alert of the caller's as it now stands, an Offline alert, a Login alert or an update alert: when raised, and again when the agent is back, the session ends, a newer version replaces the update alert (sent read) or the alert is marked read.
 - `trigger`: an agent's Trigger URL after a call to it settles, with the call's `lastResult`, sent to the agent's owner and the agent that brought it in.
 - `scheduled-message`: a Scheduled message as it now stands, after it is created, changed, paused, resumed or deleted, and after each run.

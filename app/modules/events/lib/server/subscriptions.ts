@@ -1,11 +1,11 @@
+import { Array as Arr, Effect, Stream } from "effect";
 import type { Connected, StreamRequest } from "./source.ts";
-import { Effect, Stream } from "effect";
 import { Inbox, OfflineAlerts } from "../../../inbox/server.ts";
 import { OfflineAlertEventSchema, SectionsEventSchema, SubscriptionEventSchema } from "./wire.ts";
+import { Sections, sectionsHolding } from "../../../sections/server.ts";
 import { TriggerChanges, TriggerEventSchema } from "../../../triggers/server.ts";
 import { Channels } from "../../../channels/server.ts";
 import type { Identity } from "../../../identities/index.ts";
-import { Sections } from "../../../sections/server.ts";
 import type { SubscriptionResponse } from "../../../inbox/index.ts";
 import type { TriggerChange } from "../../../triggers/server.ts";
 import { broughtInBy } from "../../../identities/server.ts";
@@ -77,7 +77,8 @@ function ownSections({ caller }: StreamRequest): Connected<Sections | Channels> 
       Stream.map(({ sections }) => sections),
     );
     const afterRestore = Stream.fromSubscription(restored).pipe(
-      Stream.mapEffect(() => Effect.orDie(service.list(caller.name))),
+      Stream.mapEffect(({ name }) => Effect.map(Effect.orDie(service.list(caller.name)), sectionsHolding(name))),
+      Stream.filter(Arr.isReadonlyArrayNonEmpty),
     );
     return Stream.merge(own, afterRestore).pipe(
       Stream.mapEffect((sections) => sectionsEvent({ sections, type: "sections" })),
