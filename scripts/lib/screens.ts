@@ -15,6 +15,8 @@ interface Screen {
   readonly attach?: "pending" | "refused";
   readonly focus?: string;
   readonly press?: string;
+  readonly drag?: string;
+  readonly dragOver?: string;
   readonly text: string;
   readonly narrow?: boolean;
   readonly admin?: boolean;
