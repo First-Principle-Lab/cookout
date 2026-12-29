@@ -80,6 +80,7 @@ const STANDARD_SCREENS = [
   "sections",
   "section-menu",
   "section-move",
+  "section-drag",
   "person-menu",
   "thread",
   "thread-menu",

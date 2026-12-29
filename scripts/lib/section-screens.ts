@@ -17,6 +17,14 @@ const SECTION_SCREENS = [
     sections: true,
     text: "No Section",
   },
+  {
+    drag: 'nav a[href="#/channels/general"]',
+    dragOver: 'nav button[data-section="1"]',
+    hash: "#/channels/general",
+    name: "section-drag",
+    sections: true,
+    text: "Projects",
+  },
 ] as const;
 
 export { SECTION_SCREENS };

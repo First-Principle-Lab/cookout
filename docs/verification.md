@@ -1068,7 +1068,7 @@ The screenshot shows the box under the messages with a `Mention suggestions` lis
 
 ## Group channels into Sections in the web UI
 
-On the line of the sidebar's `Channels` heading is also a button named `New Section`, which asks for a name. A channel's menu (right-click its link, or `m` on it) has `Move to a Section`, off until there is one. A Section's header collapses and expands it, and its menu has `Rename`, `Move up`, `Move down` and `Delete`; `?` lists their keys. A collapsed Section still shows its unread channels and the open one. Sections are the logged-in person's own, on the server (`GET /v1/sections`), so a second browser logged in as `grace` shows them at once and `ada`'s sidebar doesn't. `app/modules/routes/tests/browser/sections.browser.test.ts` checks this.
+On the line of the sidebar's `Channels` heading is also a button named `New Section`, which asks for a name. A channel's menu (right-click its link, or `m` on it) has `Move to a Section`, off until there is one. Dragging the channel onto a Section, its header included, moves it there too, and dragging it onto the `Channels` list or heading takes it out; what it would drop on is lit meanwhile. A Section's header collapses and expands it, and its menu has `Rename`, `Move up`, `Move down` and `Delete`; `?` lists their keys. A collapsed Section still shows its unread channels and the open one. Sections are the logged-in person's own, on the server (`GET /v1/sections`), so a second browser logged in as `grace` shows them at once and `ada`'s sidebar doesn't. `app/modules/routes/tests/browser/sections.browser.test.ts` checks this, and `channel-drag.browser.test.ts` beside it the dragging.
 
 ## Create a channel in the web UI
 

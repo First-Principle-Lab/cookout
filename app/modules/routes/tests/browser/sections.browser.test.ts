@@ -1,7 +1,9 @@
 import type { Browser, Locator, Page } from "@playwright/test";
+import type { Listed, Naming, Reading } from "./section-rows.ts";
 import { adminClient, newIdentity } from "./people.ts";
 import { announced, hidden, shown, walk } from "./key-walk.ts";
 import { test as base, expect } from "@playwright/test";
+import { channelIn, header, readerOf } from "./section-rows.ts";
 import { inDialog, inSidebar, sidebarLink } from "./regions.ts";
 import type { Person } from "./people.ts";
 import type { Step } from "./key-walk.ts";
@@ -15,46 +17,13 @@ const DOWN = "ArrowDown";
 const UP = "ArrowUp";
 const SECTION_NAME = { exact: true, name: "Section name" } as const;
 
-interface Reading {
-  readonly channel: string;
-  readonly other: string;
-  readonly reader: Person;
-}
-
-interface Naming {
-  readonly name: string;
-  readonly page: Page;
-}
-
-interface Listed {
-  readonly channel: string;
-  readonly list: string;
-  readonly page: Page;
-}
-
 interface Walking {
   readonly channel: string;
   readonly page: Page;
 }
 
-async function readerOf(prefix: string): Promise<Reading> {
-  const [channel, other] = [`${prefix}-a`, `${prefix}-b`] as const;
-  await adminClient().createChannel({ name: channel });
-  await adminClient().createChannel({ name: other });
-  const reader = await newIdentity({ kind: "human", name: `${prefix}-reader` });
-  return { channel, other, reader };
-}
-
-function header({ name, page }: Naming): Locator {
-  return inSidebar(page).getByRole("button", { exact: true, name });
-}
-
 function dialogNamed({ name, page }: Naming): Locator {
   return page.getByRole("dialog", { exact: true, name });
-}
-
-function channelIn({ channel, list, page }: Listed): Locator {
-  return inSidebar(page).getByRole("list", { exact: true, name: list }).getByText(`#${channel}`, { exact: true });
 }
 
 async function openedAs(browser: Browser, { token }: Person): Promise<Page> {
