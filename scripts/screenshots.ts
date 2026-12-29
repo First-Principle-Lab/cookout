@@ -72,7 +72,7 @@ async function interact(page: Page, shot: Shot): Promise<void> {
 
 async function sized(page: Page, shot: Shot): Promise<void> {
   await page.setViewportSize(viewportOf(shot));
-  await withSections({ page, sections: shot.screen.sections === true });
+  await withSections({ page, sections: shot.screen.sections ?? null });
 }
 
 async function render(page: Page, shot: Shot): Promise<void> {

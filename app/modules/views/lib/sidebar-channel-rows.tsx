@@ -15,7 +15,7 @@ interface SidebarChannelRowsProps extends Omit<SectionRowsProps, "sections"> {
 
 export function SidebarChannelRows(props: SidebarChannelRowsProps): ReactNode {
   const { actions, counts, route } = props;
-  const { plain, sections } = useSidebarChannels({ counts, route }) ?? LOADING;
+  const { plain, sections } = useSidebarChannels(counts) ?? LOADING;
   return (
     <>
       <SectionRows actions={actions} counts={counts} route={route} sections={sections} />
