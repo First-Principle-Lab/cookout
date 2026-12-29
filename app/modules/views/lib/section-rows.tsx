@@ -18,9 +18,9 @@ interface SectionRowsProps {
 export type { SectionRowsProps };
 
 export function SectionRows(props: SectionRowsProps): ReactNode {
-  return props.sections.map(({ channels, section }) => (
+  return props.sections.map(({ channels, hidden, section }) => (
     <SectionDropZone editing={props.actions.sectionEditing} key={section.id} section={section.id}>
-      <SectionHeader actions={props.actions} section={section} />
+      <SectionHeader actions={props.actions} hidden={hidden} section={section} />
       <ChannelList
         actions={props.actions}
         channels={channels}

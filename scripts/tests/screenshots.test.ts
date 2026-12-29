@@ -77,6 +77,7 @@ const STANDARD_SCREENS = [
   "composer-refusal",
   "message-menu",
   "channel-menu",
+  "sections-collapsed",
   "sections",
   "section-menu",
   "section-move",
