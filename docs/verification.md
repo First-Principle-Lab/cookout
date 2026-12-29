@@ -701,6 +701,7 @@ Most flakes that pass alone and fail under load are a test acting before the pag
 
 - A thread's menu, keys or reply box: a reply (or the top message) in `inThread(page)` is visible. The header shows `Thread` before the thread has loaded, with no menu yet.
 - A name you focus, hover or right-click: `knownName({ name, within })` from `app/modules/routes/tests/browser/ready.ts`, which returns the link once its `@<name> actions` button is in the page. Until the identities list arrives a name is a plain link; then its identity card and person menu wrap it, which remounts it and drops its focus.
+- The first Tab, on a channel's page: log in with `logInWithChannel({ channel, page, token })` from `login.ts`, which waits for the channel's row in the sidebar. The sidebar has one link in the tab order, the current page's; until the channels load that is the cookout link, before Collapse sidebar.
 - A Nudge, offer or other notice a job raises after `daysPass`: poll the API until it is there. Moving the dev clock answers before the jobs it wakes have run.
 - A live event: log in with `logInWithStream`, so the stream has subscribed.
 
