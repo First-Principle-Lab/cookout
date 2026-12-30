@@ -1,4 +1,4 @@
-import { Effect, Option, Result } from "effect";
+import { Effect, Exit, Option, Result } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import type { EventToLog } from "./runner-log.ts";
 import type { FreshSession } from "./fresh-session.ts";
@@ -39,9 +39,12 @@ function startedFresh<Up>({ isUp, recovery, startFresh }: Recovering<Up>): Effec
     const fresh = yield* Effect.flatMap(recovery.fresh, (made) =>
       Effect.mapError(Effect.fromOption(made), () => NO_FRESH_SESSION),
     );
-    const up = yield* Effect.onError(startFresh(fresh), () => fresh.drop);
+    const up = yield* Effect.onExit(startFresh(fresh), (exit) => {
+      const isStarted = Option.exists(Exit.getSuccess(exit), isUp);
+      return Effect.asVoid(Effect.when(fresh.drop, Effect.succeed(!isStarted)));
+    });
     if (!isUp(up)) {
-      yield* Effect.andThen(fresh.drop, notRecovered(recovery));
+      yield* notRecovered(recovery);
       return up;
     }
     yield* fresh.keep;
