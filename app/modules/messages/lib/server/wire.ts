@@ -13,13 +13,7 @@ import type {
 } from "../../index.ts";
 import type { DeletedMessageResponse, SetThreadTitleRequest } from "../../client.ts";
 import { Schema, SchemaTransformation } from "effect";
-import {
-  attachmentIdPattern,
-  imageContentTypes,
-  isAttachmentId,
-  mediaTypes,
-  opaqueContentType,
-} from "../../../attachments/index.ts";
+import { attachmentIdPattern, isAttachmentId, mediaTypes } from "../../../attachments/index.ts";
 import { channelNamePattern, isChannelName } from "../../../channels/index.ts";
 import {
   harnessPattern,
@@ -83,14 +77,13 @@ const SentThreadTitleSchema = Schema.String.pipe(
 const AttachmentIdSchema = Schema.String.check(Schema.isPattern(attachmentIdPattern)).pipe(
   Schema.refine(isAttachmentId, { identifier: "AttachmentId" }),
 );
-const AttachmentContentTypeSchema = Schema.Literals([...imageContentTypes, opaqueContentType]);
 const AttachmentMediaTypeSchema = Schema.Literals(mediaTypes);
 const AttachmentSizeSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(LOWEST_ID));
 const AttachmentPixelsSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(LOWEST_ID));
 
 const AttachmentSchema = matchesWire<Attachment>()(
   Schema.Struct({
-    contentType: AttachmentContentTypeSchema,
+    contentType: Schema.String,
     height: Schema.optionalKey(AttachmentPixelsSchema),
     id: AttachmentIdSchema,
     image: Schema.Boolean,

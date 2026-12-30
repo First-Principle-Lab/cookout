@@ -830,7 +830,7 @@ Concepts: [Thread](../learn/2-post-mention-reply-close.md#thread), [Reply](../le
 - `FollowResponse`: the answer of `follow` and `unfollow`: the thread, by its top-level message's ID.
 - `Attachment`: one attachment as a message lists it.
 - `AttachmentId`: an attachment's opaque, random ID.
-- `AttachmentContentType`: an image type the attachment was detected as, or a plain byte stream for anything else.
+- `AttachmentContentType`: an image type the attachment was detected as, or a plain byte stream for anything else. A newer server may send a type this SDK doesn't know: it is passed through as it came, so treat it as a file to download.
 - `ImageContentType`: the image types an attachment is detected as from its first bytes: PNG, JPEG, GIF or WebP.
 - `MediaType`: the video and audio types an attachment is detected as from its first bytes: MP4 or WebM video, and MP3, M4A, Ogg or WAV audio. An attachment gives it as `mediaType`, beside a `contentType` of a plain byte stream.
 - `AttachmentBytes`: the answer of `getAttachment`: the bytes and their type.

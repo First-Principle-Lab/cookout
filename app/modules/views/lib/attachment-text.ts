@@ -1,5 +1,6 @@
 import type { ImageBox, ImageThumbnailParts, PlayerParts } from "../../design-system/messages.tsx";
 import type { Attachment } from "../../sdk/index.ts";
+import { imageContentTypes } from "../../attachments/index.ts";
 
 const KILOBYTE = 1000;
 const MEGABYTE = 1_000_000;
@@ -46,8 +47,12 @@ function shownImageOf(attachment: Attachment): ImageThumbnailParts {
   };
 }
 
+function isShownAsImage({ contentType, image }: Attachment): boolean {
+  return image && imageContentTypes.some((known) => known === contentType);
+}
+
 function imagesOf(attachments: readonly Attachment[]): readonly Attachment[] {
-  return attachments.filter((attachment) => attachment.image);
+  return attachments.filter((attachment) => isShownAsImage(attachment));
 }
 
 function playerOf({ mediaType }: Attachment): "video" | "audio" | null {
@@ -64,4 +69,4 @@ function shownFileOf(attachment: Attachment): PlayerParts {
   return { detail: readableSize(attachment.size), name: attachment.name, src: assetUrl(attachment) };
 }
 
-export { assetUrl, imageBoxOf, imagesOf, shownFileOf, playerOf, readableSize, shownImageOf };
+export { assetUrl, imageBoxOf, imagesOf, isShownAsImage, shownFileOf, playerOf, readableSize, shownImageOf };

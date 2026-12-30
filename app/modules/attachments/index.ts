@@ -39,8 +39,12 @@ export const imageContentTypes: readonly ImageContentType[] = ["image/png", "ima
 /** What every attachment that isn't a detected image, video or audio type is served as. */
 export const opaqueContentType = "application/octet-stream";
 
-/** An attachment's content type: a detected image type, or `application/octet-stream` for anything else, whose `mediaType` says when it is video or audio. */
-export type AttachmentContentType = ImageContentType | typeof opaqueContentType;
+/**
+ * An attachment's content type: a detected image type, or `application/octet-stream` for anything else, whose
+ * `mediaType` says when it is video or audio, or any other string, for a type only a newer server knows: treat that as a
+ * file to download.
+ */
+export type AttachmentContentType = ImageContentType | typeof opaqueContentType | (string & Record<never, never>);
 
 /** The video and audio types an attachment is detected as, from its first bytes. */
 export type MediaType = "video/mp4" | "video/webm" | "audio/mpeg" | "audio/mp4" | "audio/ogg" | "audio/wav";
