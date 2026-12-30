@@ -1,4 +1,4 @@
-import type { ImageBox, ImageThumbnailParts } from "../../design-system/messages.tsx";
+import type { ImageBox, ImageThumbnailParts, PlayerParts } from "../../design-system/messages.tsx";
 import type { Attachment } from "../../sdk/index.ts";
 
 const KILOBYTE = 1000;
@@ -50,4 +50,18 @@ function imagesOf(attachments: readonly Attachment[]): readonly Attachment[] {
   return attachments.filter((attachment) => attachment.image);
 }
 
-export { assetUrl, imageBoxOf, imagesOf, readableSize, shownImageOf };
+function playerOf({ mediaType }: Attachment): "video" | "audio" | null {
+  if (typeof mediaType !== "string") {
+    return null;
+  }
+  if (mediaType.startsWith("video/")) {
+    return "video";
+  }
+  return "audio";
+}
+
+function shownFileOf(attachment: Attachment): PlayerParts {
+  return { detail: readableSize(attachment.size), name: attachment.name, src: assetUrl(attachment) };
+}
+
+export { assetUrl, imageBoxOf, imagesOf, shownFileOf, playerOf, readableSize, shownImageOf };

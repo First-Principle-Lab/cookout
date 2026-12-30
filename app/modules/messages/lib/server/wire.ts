@@ -17,6 +17,7 @@ import {
   attachmentIdPattern,
   imageContentTypes,
   isAttachmentId,
+  mediaTypes,
   opaqueContentType,
 } from "../../../attachments/index.ts";
 import { channelNamePattern, isChannelName } from "../../../channels/index.ts";
@@ -83,6 +84,7 @@ const AttachmentIdSchema = Schema.String.check(Schema.isPattern(attachmentIdPatt
   Schema.refine(isAttachmentId, { identifier: "AttachmentId" }),
 );
 const AttachmentContentTypeSchema = Schema.Literals([...imageContentTypes, opaqueContentType]);
+const AttachmentMediaTypeSchema = Schema.Literals(mediaTypes);
 const AttachmentSizeSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(LOWEST_ID));
 const AttachmentPixelsSchema = Schema.Int.check(Schema.isGreaterThanOrEqualTo(LOWEST_ID));
 
@@ -92,6 +94,7 @@ const AttachmentSchema = matchesWire<Attachment>()(
     height: Schema.optionalKey(AttachmentPixelsSchema),
     id: AttachmentIdSchema,
     image: Schema.Boolean,
+    mediaType: Schema.optionalKey(AttachmentMediaTypeSchema),
     name: Schema.String,
     size: AttachmentSizeSchema,
     width: Schema.optionalKey(AttachmentPixelsSchema),

@@ -1609,9 +1609,11 @@ Who may: any Identity.
 
 Body: none.
 
-Answer: the bytes, not JSON. A PNG, JPEG, GIF or WebP image, judged by its first bytes, is served inline as that type; anything else as application/octet-stream with `Content-Disposition: attachment`. Every answer carries `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox; default-src 'none'` and a private `Cache-Control`.
+Answer: the bytes, not JSON. A PNG, JPEG, GIF or WebP image, judged by its first bytes, is served inline as that type, and so is an MP4 or WebM video and MP3, M4A, Ogg or WAV audio; anything else, a QuickTime `.mov` included, as application/octet-stream with `Content-Disposition: attachment`. Every answer carries `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox; default-src 'none'`, a private `Cache-Control` and `Accept-Ranges: bytes`.
 
-Refusals: 404 [`attachment_not_found`](refusals.md#attachment_not_found) when no Attachment has that ID.
+With `Range: bytes=<first>-<last>` (either end may be left out), the answer is 206 with only those bytes and a `Content-Range`. A request for several ranges at once, or a `Range` that can't be read, gets the whole file with 200.
+
+Refusals: 404 [`attachment_not_found`](refusals.md#attachment_not_found) when no Attachment has that ID; 416 [`range_not_satisfiable`](refusals.md#range_not_satisfiable) when the file has no bytes in the range, with its size in `Content-Range: bytes */<size>`.
 
 ### `GET /v1/asset-store/check`
 
