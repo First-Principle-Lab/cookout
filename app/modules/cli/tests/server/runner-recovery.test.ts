@@ -1,4 +1,4 @@
-import { Array as Arr, Duration, Effect, Option } from "effect";
+import { Array as Arr, Effect, Option } from "effect";
 import type { BackgroundAgent, CommandLineNeeds, FakeClaudeLine, TestCookout } from "../../../testing/server.ts";
 import {
   ackAs,
@@ -34,23 +34,11 @@ const STOP = ["stop", "session-"];
 const RESUMED = "session unreachable, resumed by the runner";
 const STARTED_FRESH = "session unreachable, started fresh by the runner";
 const NOT_RECOVERED = "session unreachable, not recovered by the runner";
-const STEPS = new Set([
-  "live-retry",
-  "unreachable",
-  "session-stopped",
-  "session-stop-failed",
-  "wake-run-start",
-  "resume-failed",
-  "session-started-fresh",
-  "recovered",
-  "not-recovered",
-]);
+const NOT_STEPS = new Set(["delivered-live", "exit", "fell-back", "mention", "skip", "wake-run-memory-uncapped"]);
 const NEW_ID = /^[\da-f]{8}-[\da-f-]{27}$/u;
 const THREE = 3;
-const PAUSE_MILLIS = 5;
-const PAUSE = Duration.millis(PAUSE_MILLIS);
 const IN_ORDER = { concurrency: 1 } as const;
-const oneMinute = Effect.andThen(TestClock.adjust("1 minute"), TestClock.withLive(Effect.sleep(PAUSE)));
+const oneMinute = Effect.andThen(TestClock.adjust("1 minute"), TestClock.withLive(Effect.sleep("5 millis")));
 const minutesPass = Effect.forever(oneMinute);
 
 interface Stuck {
@@ -83,7 +71,7 @@ function stepsIn(live: BackgroundAgent): Effect.Effect<readonly string[], never,
   return Effect.map(runnerEventsIn(live.on), (events) => {
     const types = Arr.map(events, ({ type }) => type);
     const from = Arr.takeWhile(types, (type) => type !== "live-retry").length;
-    return Arr.filter(Arr.drop(types, from), (type) => STEPS.has(type));
+    return Arr.filter(Arr.drop(types, from), (type) => !NOT_STEPS.has(type));
   });
 }
 
@@ -146,7 +134,13 @@ it.effect("a session that refuses twice, a minute apart, is stopped, then resume
     const { alerts, starts, steps, stops } = yield* foundIn(live);
     const { isNew, prompt, sessionId } = lastStart(starts);
 
-    expect(steps).toStrictEqual(["live-retry", "unreachable", "session-stopped", "wake-run-start", "recovered"]);
+    expect(steps).toStrictEqual([
+      "live-retry",
+      "session-unreachable",
+      "session-stopped",
+      "wake-run-start",
+      "recovered",
+    ]);
     expect({ isNew, sessionId, starts: starts.length, stops }).toStrictEqual({
       isNew: false,
       sessionId: SESSION,
@@ -237,7 +231,13 @@ it.effect.each([
       const { alerts, starts, steps } = yield* foundIn(live);
       const { isNew, prompt, sessionId } = lastStart(starts);
 
-      expect(steps).toStrictEqual(["live-retry", "unreachable", ...recovery, "session-started-fresh", "recovered"]);
+      expect(steps).toStrictEqual([
+        "live-retry",
+        "session-unreachable",
+        ...recovery,
+        "session-started-fresh",
+        "recovered",
+      ]);
       expect([isNew, NEW_ID.test(sessionId)]).toStrictEqual([true, true]);
       expect(prompt).toMatch(/^You are brigid on the cookout board, in a new session/u);
       expect(prompt).toContain(`"id":${String(id)},`);
@@ -277,7 +277,7 @@ it.effect("an agent the runner can't recover stays Unreachable, with one alert",
     const { alerts, presence, steps } = yield* foundIn(live);
     const recovery = ["session-stopped", "wake-run-start", "resume-failed", "wake-run-start", "not-recovered"];
 
-    expect(Arr.take(steps, recovery.length + TWO)).toStrictEqual(["live-retry", "unreachable", ...recovery]);
+    expect(Arr.take(steps, recovery.length + TWO)).toStrictEqual(["live-retry", "session-unreachable", ...recovery]);
     expect(alerts).toStrictEqual([`${BRIGID}: ${NOT_RECOVERED}`]);
     expect(presence).toMatchObject(Option.some({ online: false, unreachable: { ok: false } }));
   }).pipe(Effect.provide([testCookout(), commandLineServices])),

@@ -34,7 +34,7 @@ function recoveryOf(stuck: Stuck): Effect.Effect<Recovery, never, Spawner> {
     return place.log.record(registration.agent, { messages: idsOf(items), ...event });
   }
   return Effect.gen(function* stopStuckSession() {
-    yield* record({ type: "unreachable" });
+    yield* record({ type: "session-unreachable" });
     yield* reached("unreachable");
     const run = yield* runBeside({ background: Option.some(background), place, registration });
     const { session, stopped } = yield* background.stop(run);

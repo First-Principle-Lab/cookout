@@ -57,7 +57,7 @@ const RunnerEventSchema = Schema.Struct({
     "wake-command-switched",
     "session-file-moved",
     "live-retry",
-    "unreachable",
+    "session-unreachable",
     "session-stopped",
     "session-stop-failed",
     "resume-failed",
