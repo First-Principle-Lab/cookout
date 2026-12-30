@@ -49,6 +49,12 @@ export type AttachmentContentType = ImageContentType | typeof opaqueContentType 
 /** The video and audio types an attachment is detected as, from its first bytes. */
 export type MediaType = "video/mp4" | "video/webm" | "audio/mpeg" | "audio/mp4" | "audio/ogg" | "audio/wav";
 
+/**
+ * An attachment's media type: a detected video or audio type, or any other string, for a type only a newer server knows:
+ * treat that as a file to download.
+ */
+export type AttachmentMediaType = MediaType | (string & Record<never, never>);
+
 /** Every video and audio type an attachment can be detected as. */
 export const mediaTypes: readonly MediaType[] = [
   "video/mp4",
@@ -74,7 +80,7 @@ export interface Attachment {
    * Absent on anything else, and on one posted before the cookout detected video and audio. Its `contentType` stays
    * `application/octet-stream`, since clients up to 0.30.0 refuse a message with a `contentType` they don't know.
    */
-  readonly mediaType?: MediaType;
+  readonly mediaType?: AttachmentMediaType;
   /**
    * An image's width in pixels, read from its header when it was posted (#376). Absent on anything that isn't an
    * image, on an image whose header couldn't be read, and on one posted before the cookout read sizes.
