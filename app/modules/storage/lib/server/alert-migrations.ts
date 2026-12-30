@@ -55,19 +55,7 @@ const FAILED_CHECK = "CHECK (update_failed IN ('rolled back', 'migrated'))";
 
 const UPDATE_FAILED_MIGRATION = `ALTER TABLE offline_alerts ADD COLUMN update_failed TEXT ${FAILED_CHECK};`;
 
-const RECOVERY_CHECK = "CHECK (recovery IN ('resumed', 'started fresh', 'not recovered'))";
+const ALERT_RECOVERY_MIGRATION = "ALTER TABLE offline_alerts ADD COLUMN recovery TEXT;";
 
-const ALERT_RECOVERY_MIGRATION = `ALTER TABLE offline_alerts ADD COLUMN recovery TEXT ${RECOVERY_CHECK};`;
-
-const POSTGRES_ALERT_RECOVERY: readonly string[] = [
-  `ALTER TABLE offline_alerts ADD COLUMN recovery text COLLATE "C" ${RECOVERY_CHECK}`,
-];
-
-export {
-  ALERT_RECOVERY_MIGRATION,
-  POSTGRES_ALERT_RECOVERY,
-  POSTGRES_UPDATE_ALERTS_MIGRATION,
-  UPDATE_ALERTS_MIGRATION,
-  UPDATE_FAILED_MIGRATION,
-};
+export { ALERT_RECOVERY_MIGRATION, POSTGRES_UPDATE_ALERTS_MIGRATION, UPDATE_ALERTS_MIGRATION, UPDATE_FAILED_MIGRATION };
 export { POSTGRES_LOGIN_ALERT_AGENT_MIGRATION } from "./login-alerts-migrations.ts";
