@@ -7,7 +7,9 @@
 import type { TriggerFailure, TriggerResult } from "../triggers/index.ts";
 import type { IdentityName } from "../identities/index.ts";
 import type { IsoTime } from "../time/index.ts";
+import type { OfflineReason } from "./lib/offline-reasons.ts";
 import type { PublicId } from "../logins/index.ts";
+import type { RunnerRecovery } from "./lib/recovery.ts";
 import { triggerErrorCodes } from "../triggers/index.ts";
 
 declare const brand: unique symbol;
@@ -38,22 +40,7 @@ export type LiveConnectionDetail = { readonly via: "watch"; readonly host?: stri
  * its token was refused (an agent session revoked or expired, an Identity token rotated, the identity deactivated), or
  * its connection dropped and nothing reconnected within the grace (ADR "how a live connection ends").
  */
-export const offlineReasons = [
-  "left",
-  "session revoked",
-  "session expired",
-  "token rotated",
-  "deactivated",
-  "connection lost",
-  "trigger failed",
-  "wake run failed",
-  "session unreachable, resumed by the runner",
-  "session unreachable, started fresh by the runner",
-  "session unreachable, not recovered by the runner",
-] as const;
-
-/** One of `offlineReasons`. */
-export type OfflineReason = (typeof offlineReasons)[number];
+export { type OfflineReason, offlineReasons } from "./lib/offline-reasons.ts";
 
 /**
  * One identity's presence. An online identity carries the detail of its most recent live connection, unless it shows
@@ -135,7 +122,8 @@ export function isOfflineAlertId(value: number): value is OfflineAlertId {
  *
  * A failed call to an agent's trigger URL raises one, `trigger failed`, once per failure streak (Matt, 2026-11-24,
  * mattpocock/cookout#378). It carries `trigger`: the message that didn't get through and the status or error the
- * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't.
+ * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't. A `wake run failed`
+ * one carries `recovery` when the runner couldn't reach the agent's session: what it then did.
  */
 export interface OfflineAlert {
   readonly id: OfflineAlertId;
@@ -145,6 +133,7 @@ export interface OfflineAlert {
   readonly read: boolean;
   readonly backOnlineAt?: IsoTime;
   readonly trigger?: TriggerFailure;
+  readonly recovery?: RunnerRecovery;
 }
 
 /** The code of a mark read naming an offline alert the caller has none of. */
@@ -295,5 +284,13 @@ export { presenceName, presencePath, wakeRunFailurePath, wakeRunPath, wakeRunRec
  * How far a runner has got with an agent whose background session refuses live delivery (Matt, 2026-12-30,
  * mattpocock/cookout-decisions#125). `unreachable` makes it Unreachable. `resumed`, `started fresh` and `not recovered`
  * say what the runner did; a streak's first raises one offline alert. All but the last, and `delivered`, end the streak.
+ * `recoveryText` is the alert's line.
  */
-export { type RecoveryStep, type SessionRecovery, recoverySteps } from "./lib/recovery.ts";
+export {
+  type RecoveryStep,
+  type RunnerRecovery,
+  type SessionRecovery,
+  recoverySteps,
+  recoveryText,
+  runnerRecoveries,
+} from "./lib/recovery.ts";

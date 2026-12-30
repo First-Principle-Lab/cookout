@@ -1499,7 +1499,7 @@ Refusals: 404 [`not_found`](refusals.md#not_found) when the caller holds no such
 
 ### `POST /v1/presence/wake-run/recovery`
 
-Says how far the Runner has got with recovering an agent whose background session refuses live delivery. `unreachable` makes the agent Unreachable. `resumed`, `started fresh` and `not recovered` say what the Runner did, and the first of them in a failure streak raises one Offline alert for the agent's owner: `session unreachable, resumed by the runner`, `session unreachable, started fresh by the runner` or `session unreachable, not recovered by the runner`. `resumed`, `started fresh` and `delivered` (a mention the session acked) end the streak, which clears Unreachable and the alert.
+Says how far the Runner has got with recovering an agent whose background session refuses live delivery. `unreachable` makes the agent Unreachable. `resumed`, `started fresh` and `not recovered` say what the Runner did, and the first of them in a failure streak raises one `wake run failed` Offline alert for the agent's owner, with that step as its `recovery`. `resumed`, `started fresh` and `delivered` (a mention the session acked) end the streak, which clears Unreachable and the alert.
 
 Who may: as for `PUT /v1/presence/wake-run`.
 

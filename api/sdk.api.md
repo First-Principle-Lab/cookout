@@ -656,6 +656,8 @@ interface TriggerCalls {
   /** `DELETE /v1/identities/:name/trigger`: clears the agent's trigger URL, answering `{ trigger: null }`. */
   readonly clearTrigger: (agent: string) => Promise<TriggerResponse>;
 }
+declare const offlineReasons: readonly ["left", "session revoked", "session expired", "token rotated", "deactivated", "connection lost", "trigger failed", "wake run failed"];
+type OfflineReason = (typeof offlineReasons)[number];
 interface StartLoginRequest {
   readonly host: string;
 }
@@ -834,12 +836,14 @@ interface ListAgentKeysResponse {
 interface RevokeAgentKeyResponse {
   readonly ended: number;
 }
-declare const presenceName = "presence";
+declare const runnerRecoveries: readonly ["resumed", "started fresh", "not recovered"];
+type RunnerRecovery = (typeof runnerRecoveries)[number];
 declare const recoverySteps: readonly ["unreachable", "resumed", "started fresh", "not recovered", "delivered"];
 type RecoveryStep = (typeof recoverySteps)[number];
 interface SessionRecovery {
   readonly step: RecoveryStep;
 }
+declare const presenceName = "presence";
 declare const brand$4: unique symbol;
 /**
  * The ID of one live connection, which the stream's `connected` event carries: a positive whole number, unique
@@ -855,14 +859,6 @@ type LiveConnectionDetail = {
 } | {
   readonly via: "web";
 };
-/**
- * Why an offline identity went offline, as its profile shows it ("offline: session revoked"): it ran `cookout leave`,
- * its token was refused (an agent session revoked or expired, an Identity token rotated, the identity deactivated), or
- * its connection dropped and nothing reconnected within the grace (ADR "how a live connection ends").
- */
-declare const offlineReasons: readonly ["left", "session revoked", "session expired", "token rotated", "deactivated", "connection lost", "trigger failed", "wake run failed", "session unreachable, resumed by the runner", "session unreachable, started fresh by the runner", "session unreachable, not recovered by the runner"];
-/** One of `offlineReasons`. */
-type OfflineReason = (typeof offlineReasons)[number];
 /**
  * One identity's presence. An online identity carries the detail of its most recent live connection, unless it shows
  * online only because the server just restarted (the boot grace). An offline one carries when it was last seen, unless
@@ -919,7 +915,8 @@ type OfflineAlertId = number & {
  *
  * A failed call to an agent's trigger URL raises one, `trigger failed`, once per failure streak (Matt, 2026-11-24,
  * mattpocock/cookout#378). It carries `trigger`: the message that didn't get through and the status or error the
- * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't.
+ * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't. A `wake run failed`
+ * one carries `recovery` when the runner couldn't reach the agent's session: what it then did.
  */
 interface OfflineAlert {
   readonly id: OfflineAlertId;
@@ -929,6 +926,7 @@ interface OfflineAlert {
   readonly read: boolean;
   readonly backOnlineAt?: IsoTime;
   readonly trigger?: TriggerFailure;
+  readonly recovery?: RunnerRecovery;
 }
 /** What an admin did to someone's credentials, as a Login alert tells them. */
 type AdminAct = "revoked a session" | "revoked an agent key" | "revoked an agent session" | "sent a login link" | "deactivated";

@@ -883,7 +883,7 @@ Concepts: [Inbox](../learn.md#inbox), [Inbox reason](../learn.md#inbox-reason), 
 - `NudgeId`: a Nudge's ID, increasing in the order they are raised.
 - `NudgeKind`: `first` or `second`, which Nudge of a quiet spell.
 - `NudgeResponse`: the answer of `markNudgeRead`.
-- `OfflineAlert`: an item in an agent's owner's inbox saying the agent went offline unexpectedly, and why.
+- `OfflineAlert`: an item in an agent's owner's inbox saying the agent went offline unexpectedly, and why. `recovery` is what the runner did about an agent it couldn't reach: `resumed`, `started fresh` or `not recovered`.
 - `OfflineAlertId`: an alert's ID, in the order alerts were raised.
 - `OfflineAlertResponse`: the answer of `markOfflineAlertRead`.
 - `OfflineReason`: why an agent went offline, as its offline alert says.

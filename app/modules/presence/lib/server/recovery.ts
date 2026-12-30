@@ -1,6 +1,6 @@
 import { Array as Arr, Effect } from "effect";
 import type { At, BookState } from "./book.ts";
-import type { OfflineReason, RecoveryStep } from "../../index.ts";
+import type { RecoveryStep, RunnerRecovery } from "../../index.ts";
 import type { Announce } from "./announce.ts";
 import type { Book } from "./endings.ts";
 import type { IdentityName } from "../../../identities/index.ts";
@@ -21,11 +21,6 @@ interface Recovering {
 }
 
 const REFUSED = "session refused live delivery";
-const RECOVERED_AS = {
-  "not recovered": "session unreachable, not recovered by the runner",
-  resumed: "session unreachable, resumed by the runner",
-  "started fresh": "session unreachable, started fresh by the runner",
-} as const satisfies Partial<Record<RecoveryStep, OfflineReason>>;
 
 type FailedRun = BookState["failedRuns"] extends ReadonlyMap<IdentityName, infer Failed> ? Failed : never;
 
@@ -75,14 +70,17 @@ function foundUnreachable(recovering: Recovering): Effect.Effect<RecoveryHeard> 
   );
 }
 
-function recovered(recovering: Recovering, step: keyof typeof RECOVERED_AS): Effect.Effect<RecoveryHeard> {
+function recovered(recovering: Recovering, recovery: RunnerRecovery): Effect.Effect<RecoveryHeard> {
   const { announce, identity } = recovering;
   return Effect.gen(function* alertThenClear() {
     const heard = yield* changed(recovering, (at) =>
       Arr.map(failedIn(at), (failed) => ({ ...failed, alertDue: false })),
     );
-    yield* Effect.when(announce.alerts.raise(identity, RECOVERED_AS[step]), Effect.succeed(heard.alertDue));
-    yield* Effect.when(streakOver(recovering), Effect.succeed(step !== "not recovered"));
+    yield* Effect.when(
+      announce.alerts.raise({ agent: identity, offlineReason: "wake run failed", recovery }),
+      Effect.succeed(heard.alertDue),
+    );
+    yield* Effect.when(streakOver(recovering), Effect.succeed(recovery !== "not recovered"));
     return heard;
   });
 }

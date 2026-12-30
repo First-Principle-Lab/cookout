@@ -4,13 +4,11 @@ import { TestCookout, answer, refusal, testCookout } from "../../../testing/serv
 import { expect, it } from "@effect/vitest";
 import { isOfflineAlert } from "../../../inbox/index.ts";
 
-const RESUMED = "session unreachable, resumed by the runner";
-const STARTED_FRESH = "session unreachable, started fresh by the runner";
-const NOT_RECOVERED = "session unreachable, not recovered by the runner";
+const FAILED = "wake run failed";
+const NOT_RECOVERED = "not recovered";
 const IN_ORDER = { concurrency: 1 } as const;
 
 interface Recovered {
-  readonly offlineReason: string;
   readonly step: RecoveryStep;
 }
 
@@ -25,11 +23,15 @@ const runnerOfAda = Effect.gen(function* brigidHeldByRunner() {
   const alerts = Effect.map(
     answer(() => ada.client.inbox()),
     (inbox) =>
-      Arr.map(Arr.filter(inbox.alerts, isOfflineAlert), ({ agent: named, backOnlineAt, offlineReason }) => ({
-        back: typeof backOnlineAt === "string",
-        named,
-        offlineReason,
-      })),
+      Arr.map(
+        Arr.filter(inbox.alerts, isOfflineAlert),
+        ({ agent: named, backOnlineAt, offlineReason, recovery = "none" }) => ({
+          back: typeof backOnlineAt === "string",
+          named,
+          offlineReason,
+          recovery,
+        }),
+      ),
   );
   const brigidNow = Effect.map(
     answer(() => ada.client.presence()),
@@ -55,20 +57,19 @@ it.effect("an agent whose session refuses live delivery shows Unreachable, with 
   }).pipe(Effect.provide(testCookout())),
 );
 
-it.effect.each<Recovered>([
-  { offlineReason: RESUMED, step: "resumed" },
-  { offlineReason: STARTED_FRESH, step: "started fresh" },
-])("a session $step by the runner is back online, with one alert saying so", ({ offlineReason, step }) =>
-  Effect.gen(function* recovered() {
-    const { agent, alerts, reporting } = yield* runnerOfAda;
-    yield* reporting(["unreachable"]);
-    yield* answer(() => agent.client.startWakeRun());
-    const presence = yield* reporting([step]);
-    const raised = yield* alerts;
+it.effect.each<Recovered>([{ step: "resumed" }, { step: "started fresh" }])(
+  "a session $step by the runner is back online, with one alert saying so",
+  ({ step }) =>
+    Effect.gen(function* recovered() {
+      const { agent, alerts, reporting } = yield* runnerOfAda;
+      yield* reporting(["unreachable"]);
+      yield* answer(() => agent.client.startWakeRun());
+      const presence = yield* reporting([step]);
+      const raised = yield* alerts;
 
-    expect(presence).toMatchObject(Option.some({ online: true }));
-    expect(raised).toStrictEqual([{ back: true, named: "brigid", offlineReason }]);
-  }).pipe(Effect.provide(testCookout())),
+      expect(presence).toMatchObject(Option.some({ online: true }));
+      expect(raised).toStrictEqual([{ back: true, named: "brigid", offlineReason: FAILED, recovery: step }]);
+    }).pipe(Effect.provide(testCookout())),
 );
 
 it.effect("a session the runner can't recover raises one alert however often it fails", () =>
@@ -80,7 +81,7 @@ it.effect("a session the runner can't recover raises one alert however often it 
     const streak = yield* alerts;
 
     expect(failing).toMatchObject(Option.some({ online: false }));
-    expect(streak).toStrictEqual([{ back: false, named: "brigid", offlineReason: NOT_RECOVERED }]);
+    expect(streak).toStrictEqual([{ back: false, named: "brigid", offlineReason: FAILED, recovery: NOT_RECOVERED }]);
   }).pipe(Effect.provide(testCookout())),
 );
 
@@ -93,8 +94,11 @@ it.effect("a delivery that works ends the streak, and the next one raises its ow
     const again = yield* alerts;
 
     expect(back).toMatchObject(Option.some({ online: true }));
-    expect(cleared).toStrictEqual([{ back: true, named: "brigid", offlineReason: NOT_RECOVERED }]);
-    expect(again).toStrictEqual([...cleared, { back: false, named: "brigid", offlineReason: NOT_RECOVERED }]);
+    expect(cleared).toStrictEqual([{ back: true, named: "brigid", offlineReason: FAILED, recovery: NOT_RECOVERED }]);
+    expect(again).toStrictEqual([
+      ...cleared,
+      { back: false, named: "brigid", offlineReason: FAILED, recovery: NOT_RECOVERED },
+    ]);
   }).pipe(Effect.provide(testCookout())),
 );
 
@@ -105,7 +109,7 @@ it.effect("a failed wake run raises the streak's alert when the runner never sai
     yield* answer(() => agent.client.failWakeRun({ exitCode: 1 }));
     const raised = yield* alerts;
 
-    expect(raised).toStrictEqual([{ back: false, named: "brigid", offlineReason: "wake run failed" }]);
+    expect(raised).toStrictEqual([{ back: false, named: "brigid", offlineReason: FAILED, recovery: "none" }]);
   }).pipe(Effect.provide(testCookout())),
 );
 

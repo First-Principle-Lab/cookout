@@ -157,7 +157,10 @@ function openRegistry(graces: Graces): Effect.Effect<Registry, StorageUnavailabl
           book.modify(identity, (state) => withWakeRun({ identity, said, state })),
           ({ held: isHeld, streakStarted }) =>
             Effect.as(
-              Effect.when(announce.alerts.raise(identity, WAKE_RUN_FAILED), Effect.succeed(streakStarted)),
+              Effect.when(
+                announce.alerts.raise({ agent: identity, offlineReason: WAKE_RUN_FAILED }),
+                Effect.succeed(streakStarted),
+              ),
               isHeld,
             ),
         ),

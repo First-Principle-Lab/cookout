@@ -31,9 +31,9 @@ const TWO = 2;
 const A_MINUTE = "60 seconds";
 const SESSION = "session-brigid";
 const STOP = ["stop", "session-"];
-const RESUMED = "session unreachable, resumed by the runner";
-const STARTED_FRESH = "session unreachable, started fresh by the runner";
-const NOT_RECOVERED = "session unreachable, not recovered by the runner";
+const RESUMED = "resumed";
+const STARTED_FRESH = "started fresh";
+const NOT_RECOVERED = "not recovered";
 const NOT_STEPS = new Set(["delivered-live", "exit", "fell-back", "mention", "skip", "wake-run-memory-uncapped"]);
 const NEW_ID = /^[\da-f]{8}-[\da-f-]{27}$/u;
 const THREE = 3;
@@ -79,7 +79,7 @@ function alertsOf({ on }: BackgroundAgent): Effect.Effect<readonly string[]> {
   return Effect.map(
     answer(() => on.ada.client.inbox()),
     ({ alerts }) =>
-      Arr.map(Arr.filter(alerts, isOfflineAlert), ({ agent, offlineReason }) => `${agent}: ${offlineReason}`),
+      Arr.map(Arr.filter(alerts, isOfflineAlert), ({ agent, recovery = "none" }) => `${agent}: ${recovery}`),
   );
 }
 
