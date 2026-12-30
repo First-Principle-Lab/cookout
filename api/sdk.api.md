@@ -826,6 +826,12 @@ interface ListAgentKeysResponse {
 interface RevokeAgentKeyResponse {
   readonly ended: number;
 }
+declare const presenceName = "presence";
+declare const recoverySteps: readonly ["unreachable", "resumed", "started fresh", "not recovered", "delivered"];
+type RecoveryStep = (typeof recoverySteps)[number];
+interface SessionRecovery {
+  readonly step: RecoveryStep;
+}
 declare const brand$4: unique symbol;
 /**
  * The ID of one live connection, which the stream's `connected` event carries: a positive whole number, unique
@@ -834,8 +840,6 @@ declare const brand$4: unique symbol;
 type LiveConnectionId = number & {
   readonly [brand$4]: "LiveConnectionId";
 };
-/** The wire's word for the feature: the CLI's field, the event's `type` and the last part of the path. */
-declare const presenceName = "presence";
 /** How an online identity is connected: a `cookout watch`, with the host its agent session was joined from when the joining client sent one, or a web tab. */
 type LiveConnectionDetail = {
   readonly via: "watch";
@@ -848,7 +852,7 @@ type LiveConnectionDetail = {
  * its token was refused (an agent session revoked or expired, an Identity token rotated, the identity deactivated), or
  * its connection dropped and nothing reconnected within the grace (ADR "how a live connection ends").
  */
-declare const offlineReasons: readonly ["left", "session revoked", "session expired", "token rotated", "deactivated", "connection lost", "trigger failed", "wake run failed"];
+declare const offlineReasons: readonly ["left", "session revoked", "session expired", "token rotated", "deactivated", "connection lost", "trigger failed", "wake run failed", "session unreachable, resumed by the runner", "session unreachable, started fresh by the runner", "session unreachable, not recovered by the runner"];
 /** One of `offlineReasons`. */
 type OfflineReason = (typeof offlineReasons)[number];
 /**
@@ -868,6 +872,8 @@ type OfflineReason = (typeof offlineReasons)[number];
  * 2026-11-26, board msg 6036, mattpocock/cookout#763). Its runner opens the stream with `runnerQuery` and says when a
  * wake run starts and ends at `wakeRunPath`. Once a wake run fails (`wakeRunFailurePath`), the runner-held agent is
  * Unreachable, carrying how it failed in `unreachable`, until a wake run of its ends with exit 0 (#763, "Failure").
+ * It is Unreachable too while its session refuses live delivery (`wakeRunRecoveryPath`), until a delivery or wake
+ * succeeds (Matt, 2026-12-30, mattpocock/cookout-decisions#125).
  */
 interface Presence {
   readonly identity: IdentityName;
@@ -2314,6 +2320,7 @@ interface EventCalls {
   readonly startWakeRun: () => Promise<WakeRunResponse>;
   readonly endWakeRun: () => Promise<WakeRunResponse>;
   readonly failWakeRun: (failure: WakeRunFailure) => Promise<WakeRunResponse>;
+  readonly reportRecovery: (recovery: SessionRecovery) => Promise<WakeRunResponse>;
 }
 /** What redeeming a setup link sends: its secret, and the first admin's name and optional display name. */
 interface RedeemSetupLinkRequest {
@@ -2336,7 +2343,7 @@ interface IdentityDeletionCalls {
   readonly deleteIdentity: (name: string) => Promise<IdentityResponse>;
   readonly countMessagesBy: (name: string) => Promise<IdentityMessageCountResponse>;
 }
-type CallGroups = LoginCalls & AgentApprovalCalls & AgentCreationCalls<IdentityResponse> & AssetStoreCalls & AttachmentCalls & ChannelCalls & RoleCalls & SectionCalls & IdentityAvatarCalls & IdentityDeletionCalls & DescriptionCalls<IdentityResponse> & NoReplyCalls<IdentityResponse> & OfflineAlertsCalls<IdentityResponse> & ClosedThreadCalls & MessageDeleteCalls & OpenThreadCalls & SearchCalls & ScheduledMessageCalls & ThreadSummaryCalls & TriggerCalls & Pick<EventCalls, "presence" | "startWakeRun" | "endWakeRun" | "failWakeRun">;
+type CallGroups = LoginCalls & AgentApprovalCalls & AgentCreationCalls<IdentityResponse> & AssetStoreCalls & AttachmentCalls & ChannelCalls & RoleCalls & SectionCalls & IdentityAvatarCalls & IdentityDeletionCalls & DescriptionCalls<IdentityResponse> & NoReplyCalls<IdentityResponse> & OfflineAlertsCalls<IdentityResponse> & ClosedThreadCalls & MessageDeleteCalls & OpenThreadCalls & SearchCalls & ScheduledMessageCalls & ThreadSummaryCalls & TriggerCalls & Pick<EventCalls, "presence" | "startWakeRun" | "endWakeRun" | "failWakeRun" | "reportRecovery">;
 type CreatedIdentity<Kind extends IdentityKind> = Kind extends "agent" ? IdentityResponse : IdentityWithLoginLinkResponse;
 type CreateIdentityCall = <Kind extends IdentityKind>(request: CreateIdentityRequest & {
   readonly kind: Kind;

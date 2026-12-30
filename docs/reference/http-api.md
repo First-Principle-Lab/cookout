@@ -1497,6 +1497,18 @@ Answer: `{ wakeRun: false }`.
 
 Refusals: 404 [`not_found`](refusals.md#not_found) when the caller holds no such Live connection.
 
+### `POST /v1/presence/wake-run/recovery`
+
+Says how far the Runner has got with recovering an agent whose background session refuses live delivery. `unreachable` makes the agent Unreachable. `resumed`, `started fresh` and `not recovered` say what the Runner did, and the first of them in a failure streak raises one Offline alert for the agent's owner: `session unreachable, resumed by the runner`, `session unreachable, started fresh by the runner` or `session unreachable, not recovered by the runner`. `resumed`, `started fresh` and `delivered` (a mention the session acked) end the streak, which clears Unreachable and the alert.
+
+Who may: as for `PUT /v1/presence/wake-run`.
+
+Body: `{ step }`, one of `unreachable`, `resumed`, `started fresh`, `not recovered` and `delivered`.
+
+Answer: `{ wakeRun }`, whether a Wake run is in progress.
+
+Refusals: 404 [`not_found`](refusals.md#not_found) when the caller holds no such Live connection.
+
 ### `GET /v1/identities/:name/trigger`
 
 Reads the agent's Trigger URL and how its last call went, never its token or a header's value.
