@@ -4,12 +4,11 @@
  * word the wire uses for it (the path, the event's `type`, the CLI's field) is named here once, so renaming the term
  * is one change.
  */
+import type { OfflineReason, RunnerRecovery } from "./alerts.ts";
 import type { TriggerFailure, TriggerResult } from "../triggers/index.ts";
 import type { IdentityName } from "../identities/index.ts";
 import type { IsoTime } from "../time/index.ts";
-import type { OfflineReason } from "./lib/offline-reasons.ts";
 import type { PublicId } from "../logins/index.ts";
-import type { RunnerRecovery } from "./lib/recovery.ts";
 import { triggerErrorCodes } from "../triggers/index.ts";
 
 declare const brand: unique symbol;
@@ -32,6 +31,9 @@ export function isLiveConnectionId(value: number): value is LiveConnectionId {
   return Number.isSafeInteger(value) && value >= FIRST_CONNECTION;
 }
 
+/** The wire's word for the feature: the CLI's field, the event's `type` and the last part of the path. */
+export const presenceName = "presence";
+
 /** How an online identity is connected: a `cookout watch`, with the host its agent session was joined from when the joining client sent one, or a web tab. */
 export type LiveConnectionDetail = { readonly via: "watch"; readonly host?: string } | { readonly via: "web" };
 
@@ -40,7 +42,7 @@ export type LiveConnectionDetail = { readonly via: "watch"; readonly host?: stri
  * its token was refused (an agent session revoked or expired, an Identity token rotated, the identity deactivated), or
  * its connection dropped and nothing reconnected within the grace (ADR "how a live connection ends").
  */
-export { type OfflineReason, offlineReasons } from "./lib/offline-reasons.ts";
+export { type OfflineReason, offlineReasons } from "./alerts.ts";
 
 /**
  * One identity's presence. An online identity carries the detail of its most recent live connection, unless it shows
@@ -58,9 +60,8 @@ export { type OfflineReason, offlineReasons } from "./lib/offline-reasons.ts";
  * `connection`) while the runner is asleep; while one of its wake runs is in progress it is plain online (Matt,
  * 2026-11-26, board msg 6036, mattpocock/cookout#763). Its runner opens the stream with `runnerQuery` and says when a
  * wake run starts and ends at `wakeRunPath`. Once a wake run fails (`wakeRunFailurePath`), the runner-held agent is
- * Unreachable, carrying how it failed in `unreachable`, until a wake run of its ends with exit 0 (#763, "Failure").
- * It is Unreachable too while its session refuses live delivery (`wakeRunRecoveryPath`), until a delivery or wake
- * succeeds (Matt, 2026-12-30, mattpocock/cookout-decisions#125).
+ * Unreachable, carrying how it failed in `unreachable`, until a wake run of its ends with exit 0 (#763, "Failure"). So
+ * is one whose session refuses live delivery (`wakeRunRecoveryPath`), until a delivery or wake succeeds.
  */
 export interface Presence {
   readonly identity: IdentityName;
@@ -78,11 +79,32 @@ export interface PresenceResponse {
   readonly presence: readonly Presence[];
 }
 
+/** `GET /v1/presence`: every identity's presence, answering `PresenceResponse`. */
+export const presencePath = `/v1/${presenceName}`;
+
 /**
  * The query a `cookout runner` adds to its stream (`GET /v1/events?as=runner`), so its live connection shows its agent
  * waking on mention while no wake run is in progress.
  */
 export const runnerQuery = { as: "runner" } as const;
+
+/**
+ * `PUT /v1/presence/wake-run`: a wake run of the caller's runner has started, so it shows plain online; `DELETE` says
+ * it has ended, so it shows waking on mention again. Each answers `WakeRunResponse`, or 404 `not_found` when the
+ * caller holds no live connection opened with `runnerQuery`.
+ */
+export const wakeRunPath = `${presencePath}/wake-run`;
+
+/**
+ * `POST /v1/presence/wake-run/failure`, with a `WakeRunFailure`: a wake run of the caller's runner has ended with a
+ * non-zero exit. The agent is then Unreachable, and the first failure of a streak raises
+ * one `wake run failed` offline alert in its owner's Inbox; the next wake run that ends with exit 0 (`DELETE` at
+ * `wakeRunPath`) clears both. Answers `WakeRunResponse`, or 404 `not_found` as `wakeRunPath` does.
+ */
+export const wakeRunFailurePath = `${wakeRunPath}/failure`;
+
+/** `POST /v1/presence/wake-run/recovery`, with a `SessionRecovery` (`alerts.ts`); answers as `wakeRunPath` does. */
+export const wakeRunRecoveryPath = `${wakeRunPath}/recovery`;
 
 /** How a wake run failed: the non-zero exit code it ended with. Never any of its output. */
 export interface WakeRunFailure {
@@ -122,8 +144,8 @@ export function isOfflineAlertId(value: number): value is OfflineAlertId {
  *
  * A failed call to an agent's trigger URL raises one, `trigger failed`, once per failure streak (Matt, 2026-11-24,
  * mattpocock/cookout#378). It carries `trigger`: the message that didn't get through and the status or error the
- * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't. A `wake run failed`
- * one carries `recovery` when the runner couldn't reach the agent's session: what it then did.
+ * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't. `recovery` is
+ * what the runner did about an agent it couldn't reach, on a `wake run failed` one.
  */
 export interface OfflineAlert {
   readonly id: OfflineAlertId;
@@ -270,27 +292,6 @@ export function isUpdateAlert<Alert extends object>(
   return "update" in alert;
 }
 
-/**
- * The wire's word for presence, and its paths. `GET presencePath` answers `PresenceResponse`. The rest are the caller's
- * runner's, answer `WakeRunResponse`, and refuse 404 `not_found` a caller with no live connection opened with
- * `runnerQuery`. `PUT wakeRunPath` says a wake run has started, so the agent shows plain online, and `DELETE` that it
- * ended with exit 0, so it wakes on mention again. `POST wakeRunFailurePath`, with a `WakeRunFailure`, says it ended with
- * another: the agent is Unreachable, and a streak's first failure raises one `wake run failed` offline alert, until a
- * run ends with exit 0. `POST wakeRunRecoveryPath` takes a `SessionRecovery`.
- */
-export { presenceName, presencePath, wakeRunFailurePath, wakeRunPath, wakeRunRecoveryPath } from "./lib/paths.ts";
-
-/**
- * How far a runner has got with an agent whose background session refuses live delivery (Matt, 2026-12-30,
- * mattpocock/cookout-decisions#125). `unreachable` makes it Unreachable. `resumed`, `started fresh` and `not recovered`
- * say what the runner did; a streak's first raises one offline alert. All but the last, and `delivered`, end the streak.
- * `recoveryText` is the alert's line.
- */
-export {
-  type RecoveryStep,
-  type RunnerRecovery,
-  type SessionRecovery,
-  recoverySteps,
-  recoveryText,
-  runnerRecoveries,
-} from "./lib/recovery.ts";
+/** How far a runner has got with recovering an agent it can't reach, and what it did. */
+export { type RecoveryStep, type RunnerRecovery, type SessionRecovery } from "./alerts.ts";
+export { recoverySteps, recoveryText, runnerRecoveries } from "./alerts.ts";

@@ -374,6 +374,26 @@ interface InboxAgentJoinRequest {
   readonly expiresAt: IsoTime;
   readonly liveSessionExpiresAt?: IsoTime;
 }
+/** Every reason an offline identity went offline, in the order the wire lists them. */
+declare const offlineReasons: readonly ["left", "session revoked", "session expired", "token rotated", "deactivated", "connection lost", "trigger failed", "wake run failed"];
+/** One of `offlineReasons`. */
+type OfflineReason = (typeof offlineReasons)[number];
+/** What a runner did about an agent whose background session refuses live delivery. */
+declare const runnerRecoveries: readonly ["resumed", "started fresh", "not recovered"];
+/** One of `runnerRecoveries`. */
+type RunnerRecovery = (typeof runnerRecoveries)[number];
+/**
+ * The steps of recovering such an agent (Matt, 2026-12-30, mattpocock/cookout-decisions#125). `unreachable` makes it
+ * Unreachable. Each of `runnerRecoveries` says what the runner did, and the first in a failure streak raises one offline
+ * alert. `resumed`, `started fresh` and `delivered` (a live delivery the session acked) end the streak.
+ */
+declare const recoverySteps: readonly ["unreachable", "resumed", "started fresh", "not recovered", "delivered"];
+/** One of `recoverySteps`. */
+type RecoveryStep = (typeof recoverySteps)[number];
+/** The step a runner's recovery of its agent has reached. */
+interface SessionRecovery {
+  readonly step: RecoveryStep;
+}
 /**
  * Attachments on the wire, shared by the server, the SDK and the CLI: the `AttachmentId` brand and its check, an
  * attachment as a message lists it, the limits a post is held to, and the path that serves an attachment's bytes. An
@@ -665,8 +685,6 @@ interface TriggerCalls {
   /** `DELETE /v1/identities/:name/trigger`: clears the agent's trigger URL, answering `{ trigger: null }`. */
   readonly clearTrigger: (agent: string) => Promise<TriggerResponse>;
 }
-declare const offlineReasons: readonly ["left", "session revoked", "session expired", "token rotated", "deactivated", "connection lost", "trigger failed", "wake run failed"];
-type OfflineReason = (typeof offlineReasons)[number];
 interface StartLoginRequest {
   readonly host: string;
 }
@@ -845,14 +863,6 @@ interface ListAgentKeysResponse {
 interface RevokeAgentKeyResponse {
   readonly ended: number;
 }
-declare const runnerRecoveries: readonly ["resumed", "started fresh", "not recovered"];
-type RunnerRecovery = (typeof runnerRecoveries)[number];
-declare const recoverySteps: readonly ["unreachable", "resumed", "started fresh", "not recovered", "delivered"];
-type RecoveryStep = (typeof recoverySteps)[number];
-interface SessionRecovery {
-  readonly step: RecoveryStep;
-}
-declare const presenceName = "presence";
 declare const brand$4: unique symbol;
 /**
  * The ID of one live connection, which the stream's `connected` event carries: a positive whole number, unique
@@ -861,6 +871,8 @@ declare const brand$4: unique symbol;
 type LiveConnectionId = number & {
   readonly [brand$4]: "LiveConnectionId";
 };
+/** The wire's word for the feature: the CLI's field, the event's `type` and the last part of the path. */
+declare const presenceName = "presence";
 /** How an online identity is connected: a `cookout watch`, with the host its agent session was joined from when the joining client sent one, or a web tab. */
 type LiveConnectionDetail = {
   readonly via: "watch";
@@ -884,9 +896,8 @@ type LiveConnectionDetail = {
  * `connection`) while the runner is asleep; while one of its wake runs is in progress it is plain online (Matt,
  * 2026-11-26, board msg 6036, mattpocock/cookout#763). Its runner opens the stream with `runnerQuery` and says when a
  * wake run starts and ends at `wakeRunPath`. Once a wake run fails (`wakeRunFailurePath`), the runner-held agent is
- * Unreachable, carrying how it failed in `unreachable`, until a wake run of its ends with exit 0 (#763, "Failure").
- * It is Unreachable too while its session refuses live delivery (`wakeRunRecoveryPath`), until a delivery or wake
- * succeeds (Matt, 2026-12-30, mattpocock/cookout-decisions#125).
+ * Unreachable, carrying how it failed in `unreachable`, until a wake run of its ends with exit 0 (#763, "Failure"). So
+ * is one whose session refuses live delivery (`wakeRunRecoveryPath`), until a delivery or wake succeeds.
  */
 interface Presence {
   readonly identity: IdentityName;
@@ -924,8 +935,8 @@ type OfflineAlertId = number & {
  *
  * A failed call to an agent's trigger URL raises one, `trigger failed`, once per failure streak (Matt, 2026-11-24,
  * mattpocock/cookout#378). It carries `trigger`: the message that didn't get through and the status or error the
- * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't. A `wake run failed`
- * one carries `recovery` when the runner couldn't reach the agent's session: what it then did.
+ * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't. `recovery` is
+ * what the runner did about an agent it couldn't reach, on a `wake run failed` one.
  */
 interface OfflineAlert {
   readonly id: OfflineAlertId;
