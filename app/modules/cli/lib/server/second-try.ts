@@ -62,4 +62,4 @@ function triedTwice({ background, deliver, record, unreadOf }: Trying) {
     });
 }
 
-export { type TriedTwice, triedTwice };
+export { triedTwice };

@@ -24,12 +24,13 @@ interface Woke {
   readonly messages: readonly number[];
 }
 
-function wakeFailed(woke: Woke, { place, settle }: Woken) {
+function wakeFailed(woke: Woke, { place, recovery, settle }: Woken) {
   return (failed: { readonly message: string }): Effect.Effect<void> =>
     Effect.gen(function* recordWakeFailed() {
       const error: CallFailure = { code: "wake_command_failed", message: failed.message };
       yield* place.log.record(woke.agent, { error, messages: woke.messages, type: "wake-failed" });
-      yield* settle(Option.none());
+      const failure = { exitCode: FAILED, memoryCap: Option.none(), problem: Option.some(failed.message) };
+      yield* settle(Option.as(recovery, failure));
       yield* printErrorLine({ ...woke, error });
     });
 }

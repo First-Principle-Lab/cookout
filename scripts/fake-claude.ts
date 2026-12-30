@@ -32,7 +32,7 @@ const COPY = "0aad7dd5";
 
 const [folder = "", ...words] = process.argv.slice(FIRST_ARGUMENT);
 const isNew = words.includes("--session-id");
-const resumed = Math.max(words.indexOf("--resume"), words.indexOf("--session-id")) + NEXT;
+const resumed = Math.max(...["--resume", "-r", "--session-id"].map((flag) => words.indexOf(flag))) + NEXT;
 const sessionId = words[resumed] ?? "";
 const flags = words.slice(resumed + NEXT);
 const job = path.join(folder, "jobs", sessionId.slice(NOTHING, JOB_ID_LENGTH));
