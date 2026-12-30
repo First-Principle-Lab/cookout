@@ -3,7 +3,7 @@ export {
   POSTGRES_AGENT_SUBSCRIPTIONS_MIGRATION,
 } from "./agent-subscriptions-migrations.ts";
 export { ADMIN_SETTING_MIGRATION, POSTGRES_ADMIN_SETTING_MIGRATION } from "./admin-setting.ts";
-export { ATTACHMENT_SIZES_MIGRATION, ATTACHMENTS_MIGRATION } from "./attachments.ts";
+export { ATTACHMENT_MEDIA_TYPES_MIGRATION, ATTACHMENT_SIZES_MIGRATION, ATTACHMENTS_MIGRATION } from "./attachments.ts";
 export { AGENT_KEYS_MIGRATION, POSTGRES_AGENT_KEYS_MIGRATION } from "./agent-keys-migrations.ts";
 export { CALL_TIMES_MIGRATION, POSTGRES_CALL_TIMES_MIGRATION } from "./deliveries.ts";
 export { POSTGRES_NUDGE_SNOOZES_MIGRATION } from "./nudges-sqlite.ts";
