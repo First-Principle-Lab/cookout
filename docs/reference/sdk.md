@@ -832,6 +832,7 @@ Concepts: [Thread](../learn/2-post-mention-reply-close.md#thread), [Reply](../le
 - `AttachmentId`: an attachment's opaque, random ID.
 - `AttachmentContentType`: an image type the attachment was detected as, or a plain byte stream for anything else.
 - `ImageContentType`: the image types an attachment is detected as from its first bytes: PNG, JPEG, GIF or WebP.
+- `MediaType`: the video and audio types an attachment is detected as from its first bytes: MP4 or WebM video, and MP3, M4A, Ogg or WAV audio. An attachment gives it as `mediaType`, beside a `contentType` of a plain byte stream.
 - `AttachmentBytes`: the answer of `getAttachment`: the bytes and their type.
 - `NewAttachment`: one file to attach to a post: the name to show and its bytes.
 - `AssetStoreCheckResponse`: the answer of `checkAssetStore`: `missing`, the `attachments` and `avatars` whose bytes the asset store doesn't hold, and `unreferenced`, the `attachments` of deleted messages and the `others` nothing names, each with a `count`.

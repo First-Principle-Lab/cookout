@@ -34,6 +34,7 @@ export type {
   AttachmentContentType,
   AttachmentId,
   ImageContentType,
+  MediaType,
   NewAttachment,
 } from "../../attachments/index.ts";
 export type { CreateMessageRequest } from "./attachments.ts";
