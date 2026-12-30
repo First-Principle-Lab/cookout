@@ -53,10 +53,6 @@ const POSTGRES_ATTACHMENT_SIZES_MIGRATION: readonly string[] = [
 
 const ATTACHMENT_MEDIA_TYPES_MIGRATION = "ALTER TABLE attachments ADD COLUMN media_type TEXT;";
 
-const POSTGRES_ATTACHMENT_MEDIA_TYPES_MIGRATION: readonly string[] = [
-  'ALTER TABLE attachments ADD COLUMN media_type text COLLATE "C"',
-];
-
 const SQLITE_ATTACHMENTS = `(SELECT json_group_array(json_patch(json_object('id', id, 'name', name, 'size', size,
     'contentType', content_type, 'image', json(CASE WHEN image = 1 THEN 'true' ELSE 'false' END)),
     json_object('width', width, 'height', height, 'mediaType', media_type)))
@@ -198,7 +194,6 @@ export {
   ATTACHMENTS_MIGRATION,
   type AttachmentsSection,
   AttachmentsColumn,
-  POSTGRES_ATTACHMENT_MEDIA_TYPES_MIGRATION,
   POSTGRES_ATTACHMENT_SIZES_MIGRATION,
   POSTGRES_ATTACHMENTS_MIGRATION,
   attachmentIn,
