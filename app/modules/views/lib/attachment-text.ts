@@ -1,6 +1,6 @@
 import type { ImageBox, ImageThumbnailParts, PlayerParts } from "../../design-system/messages.tsx";
+import { imageContentTypes, mediaTypes } from "../../attachments/index.ts";
 import type { Attachment } from "../../sdk/index.ts";
-import { imageContentTypes } from "../../attachments/index.ts";
 
 const KILOBYTE = 1000;
 const MEGABYTE = 1_000_000;
@@ -56,10 +56,11 @@ function imagesOf(attachments: readonly Attachment[]): readonly Attachment[] {
 }
 
 function playerOf({ mediaType }: Attachment): "video" | "audio" | null {
-  if (typeof mediaType !== "string") {
+  const known = mediaTypes.find((type) => type === mediaType);
+  if (typeof known !== "string") {
     return null;
   }
-  if (mediaType.startsWith("video/")) {
+  if (known.startsWith("video/")) {
     return "video";
   }
   return "audio";

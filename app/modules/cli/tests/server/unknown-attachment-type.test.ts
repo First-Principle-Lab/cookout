@@ -16,9 +16,14 @@ const EMPTY_INBOX = {
   nudges: [],
 };
 
-function messageWith(contentType: unknown): unknown {
+interface Types {
+  readonly contentType: unknown;
+  readonly mediaType?: unknown;
+}
+
+function messageWith(types: Types): unknown {
   return {
-    attachments: [{ contentType, id: "attachment-1", image: false, name: "paper.pdf", size: 9 }],
+    attachments: [{ ...types, id: "attachment-1", image: false, name: "paper.pdf", size: 9 }],
     author: { name: "ann" },
     channel: "grill",
     createdAt: BOOT,
@@ -78,9 +83,12 @@ function readEachWay(message: unknown): Effect.Effect<readonly CliResult[], neve
   });
 }
 
-it.effect("thread get, inbox and watch read a message whose attachment has a content type they don't know", () =>
-  Effect.gen(function* unknownContentType() {
-    const message = messageWith("application/pdf");
+it.effect.each([
+  ["content type", { contentType: "application/pdf" }],
+  ["media type", { contentType: "application/octet-stream", mediaType: "video/quicktime" }],
+] as const)("thread get, inbox and watch read a message whose attachment has a %s they don't know", ([, types]) =>
+  Effect.gen(function* unknownType() {
+    const message = messageWith(types);
     const [thread, inbox, watch] = yield* readEachWay(message);
 
     expect(thread).toMatchObject({ exitCode: EXIT_SUCCESS, stdoutJson: { parent: message } });
@@ -89,9 +97,12 @@ it.effect("thread get, inbox and watch read a message whose attachment has a con
   }).pipe(Effect.provide(commandLineServices)),
 );
 
-it.effect("thread get, inbox and watch still refuse an attachment whose content type isn't text", () =>
-  Effect.gen(function* contentTypeNotText() {
-    const results = yield* readEachWay(messageWith(null));
+it.effect.each([
+  ["content type", { contentType: null }],
+  ["media type", { contentType: "application/octet-stream", mediaType: null }],
+] as const)("thread get, inbox and watch still refuse an attachment whose %s isn't text", ([, types]) =>
+  Effect.gen(function* typeNotText() {
+    const results = yield* readEachWay(messageWith(types));
     const refused = { exitCode: EXIT_REFUSED, stderrJson: { error: { code: "bad_response" } } };
 
     expect(results).toMatchObject([refused, refused, refused]);

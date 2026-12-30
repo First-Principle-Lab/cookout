@@ -33,6 +33,7 @@ export type {
   Attachment,
   AttachmentContentType,
   AttachmentId,
+  AttachmentMediaType,
   ImageContentType,
   MediaType,
   NewAttachment,
