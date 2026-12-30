@@ -85,17 +85,16 @@ async function untilMarked(name: string): Promise<void> {
   }
 }
 
-function listen(event: string): void {
+function listen(): ReturnType<typeof createServer> {
   const server = createServer((connection: Connection) => {
     connection.setEncoding("utf8");
     connection.on("data", (line) => {
       log({ event: "live", line });
     });
   });
-  server.listen(socket, () => {
-    log({ event });
-  });
+  server.listen(socket);
   server.unref();
+  return server;
 }
 
 async function takeTurn(): Promise<void> {
@@ -124,7 +123,9 @@ async function goDeaf(): Promise<void> {
   rmSync(path.join(folder, "deaf"));
   log({ event: "deaf" });
   await untilMarked("hearing");
-  listen("hearing");
+  listen().once("listening", () => {
+    log({ event: "hearing" });
+  });
 }
 
 function startHelpers(): void {
@@ -135,7 +136,7 @@ function startHelpers(): void {
 }
 
 async function runSession(): Promise<void> {
-  listen("listening");
+  listen();
   if (isMarked("helpers")) {
     startHelpers();
   }
