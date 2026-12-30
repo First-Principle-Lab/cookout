@@ -389,8 +389,12 @@ type AttachmentId = string & {
 type ImageContentType = "image/png" | "image/jpeg" | "image/gif" | "image/webp";
 /** What every attachment that isn't a detected image, video or audio type is served as. */
 declare const opaqueContentType = "application/octet-stream";
-/** An attachment's content type: a detected image type, or `application/octet-stream` for anything else, whose `mediaType` says when it is video or audio. */
-type AttachmentContentType = ImageContentType | typeof opaqueContentType;
+/**
+ * An attachment's content type: a detected image type, or `application/octet-stream` for anything else, whose
+ * `mediaType` says when it is video or audio, or any other string, for a type only a newer server knows: treat that as a
+ * file to download.
+ */
+type AttachmentContentType = ImageContentType | typeof opaqueContentType | (string & Record<never, never>);
 /** The video and audio types an attachment is detected as, from its first bytes. */
 type MediaType = "video/mp4" | "video/webm" | "audio/mpeg" | "audio/mp4" | "audio/ogg" | "audio/wav";
 /** One attachment, as every message that has some lists it, in posting order. */
