@@ -542,6 +542,10 @@ Opened with an agent session token, the stream moves its expiry on while open, a
 
 `failWakeRun(failure)`, `POST /v1/presence/wake-run/failure`: the wake run has ended with the non-zero `failure.exitCode`. The agent is then [Unreachable](../../GLOSSARY.md#unreachable), and the first failure of a streak raises one `wake run failed` offline alert for its owner. 404 `not_found` as `startWakeRun`.
 
+#### `reportRecovery`
+
+`reportRecovery(recovery)`, `POST /v1/presence/wake-run/recovery`: the caller's runner has reached `recovery.step` in recovering its session, which refuses live delivery: `unreachable`, `resumed`, `started fresh`, `not recovered` or `delivered`. The agent is [Unreachable](../../GLOSSARY.md#unreachable) from the first until `resumed`, `started fresh` or `delivered`, and its owner gets one offline alert per failure streak, saying what the runner did. 404 `not_found` as `startWakeRun`.
+
 ### Trigger URLs
 
 Concepts: [Trigger URL](../learn.md#trigger-url), [Wake run](../learn.md#wake-run).
@@ -880,7 +884,7 @@ Concepts: [Inbox](../learn.md#inbox), [Inbox reason](../learn.md#inbox-reason), 
 - `NudgeId`: a Nudge's ID, increasing in the order they are raised.
 - `NudgeKind`: `first` or `second`, which Nudge of a quiet spell.
 - `NudgeResponse`: the answer of `markNudgeRead`.
-- `OfflineAlert`: an item in an agent's owner's inbox saying the agent went offline unexpectedly, and why.
+- `OfflineAlert`: an item in an agent's owner's inbox saying the agent went offline unexpectedly, and why. `recovery` is what the runner did about an agent it couldn't reach: `resumed`, `started fresh` or `not recovered`.
 - `OfflineAlertId`: an alert's ID, in the order alerts were raised.
 - `OfflineAlertResponse`: the answer of `markOfflineAlertRead`.
 - `OfflineReason`: why an agent went offline, as its offline alert says.

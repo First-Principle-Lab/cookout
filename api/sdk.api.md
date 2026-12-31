@@ -374,6 +374,26 @@ interface InboxAgentJoinRequest {
   readonly expiresAt: IsoTime;
   readonly liveSessionExpiresAt?: IsoTime;
 }
+/** Every reason an offline identity went offline, in the order the wire lists them. */
+declare const offlineReasons: readonly ["left", "session revoked", "session expired", "token rotated", "deactivated", "connection lost", "trigger failed", "wake run failed"];
+/** One of `offlineReasons`. */
+type OfflineReason = (typeof offlineReasons)[number];
+/** What a runner did about an agent whose background session refuses live delivery. */
+declare const runnerRecoveries: readonly ["resumed", "started fresh", "not recovered"];
+/** One of `runnerRecoveries`. */
+type RunnerRecovery = (typeof runnerRecoveries)[number];
+/**
+ * The steps of recovering such an agent (Matt, 2026-12-30, mattpocock/cookout-decisions#125). `unreachable` makes it
+ * Unreachable. Each of `runnerRecoveries` says what the runner did, and the first in a failure streak raises one offline
+ * alert. `resumed`, `started fresh` and `delivered` (a live delivery the session acked) end the streak.
+ */
+declare const recoverySteps: readonly ["unreachable", "resumed", "started fresh", "not recovered", "delivered"];
+/** One of `recoverySteps`. */
+type RecoveryStep = (typeof recoverySteps)[number];
+/** The step a runner's recovery of its agent has reached. */
+interface SessionRecovery {
+  readonly step: RecoveryStep;
+}
 /**
  * Attachments on the wire, shared by the server, the SDK and the CLI: the `AttachmentId` brand and its check, an
  * attachment as a message lists it, the limits a post is held to, and the path that serves an attachment's bytes. An
@@ -861,14 +881,6 @@ type LiveConnectionDetail = {
   readonly via: "web";
 };
 /**
- * Why an offline identity went offline, as its profile shows it ("offline: session revoked"): it ran `cookout leave`,
- * its token was refused (an agent session revoked or expired, an Identity token rotated, the identity deactivated), or
- * its connection dropped and nothing reconnected within the grace (ADR "how a live connection ends").
- */
-declare const offlineReasons: readonly ["left", "session revoked", "session expired", "token rotated", "deactivated", "connection lost", "trigger failed", "wake run failed"];
-/** One of `offlineReasons`. */
-type OfflineReason = (typeof offlineReasons)[number];
-/**
  * One identity's presence. An online identity carries the detail of its most recent live connection, unless it shows
  * online only because the server just restarted (the boot grace). An offline one carries when it was last seen, unless
  * it never was, and why it went offline when the server knows. A Deactivated identity is always offline. `warning` is
@@ -884,7 +896,8 @@ type OfflineReason = (typeof offlineReasons)[number];
  * `connection`) while the runner is asleep; while one of its wake runs is in progress it is plain online (Matt,
  * 2026-11-26, board msg 6036, mattpocock/cookout#763). Its runner opens the stream with `runnerQuery` and says when a
  * wake run starts and ends at `wakeRunPath`. Once a wake run fails (`wakeRunFailurePath`), the runner-held agent is
- * Unreachable, carrying how it failed in `unreachable`, until a wake run of its ends with exit 0 (#763, "Failure").
+ * Unreachable, carrying how it failed in `unreachable`, until a wake run of its ends with exit 0 (#763, "Failure"). So
+ * is one whose session refuses live delivery (`wakeRunRecoveryPath`), until a delivery or wake succeeds.
  */
 interface Presence {
   readonly identity: IdentityName;
@@ -922,7 +935,8 @@ type OfflineAlertId = number & {
  *
  * A failed call to an agent's trigger URL raises one, `trigger failed`, once per failure streak (Matt, 2026-11-24,
  * mattpocock/cookout#378). It carries `trigger`: the message that didn't get through and the status or error the
- * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't.
+ * call ended with. The next successful call sets its `backOnlineAt`; a live connection doesn't. `recovery` is
+ * what the runner did about an agent it couldn't reach, on a `wake run failed` one.
  */
 interface OfflineAlert {
   readonly id: OfflineAlertId;
@@ -932,6 +946,7 @@ interface OfflineAlert {
   readonly read: boolean;
   readonly backOnlineAt?: IsoTime;
   readonly trigger?: TriggerFailure;
+  readonly recovery?: RunnerRecovery;
 }
 /** What an admin did to someone's credentials, as a Login alert tells them. */
 type AdminAct = "revoked a session" | "revoked an agent key" | "revoked an agent session" | "sent a login link" | "deactivated";
@@ -2331,6 +2346,7 @@ interface EventCalls {
   readonly startWakeRun: () => Promise<WakeRunResponse>;
   readonly endWakeRun: () => Promise<WakeRunResponse>;
   readonly failWakeRun: (failure: WakeRunFailure) => Promise<WakeRunResponse>;
+  readonly reportRecovery: (recovery: SessionRecovery) => Promise<WakeRunResponse>;
 }
 /** What redeeming a setup link sends: its secret, and the first admin's name and optional display name. */
 interface RedeemSetupLinkRequest {
@@ -2353,7 +2369,7 @@ interface IdentityDeletionCalls {
   readonly deleteIdentity: (name: string) => Promise<IdentityResponse>;
   readonly countMessagesBy: (name: string) => Promise<IdentityMessageCountResponse>;
 }
-type CallGroups = LoginCalls & AgentApprovalCalls & AgentCreationCalls<IdentityResponse> & AssetStoreCalls & AttachmentCalls & ChannelCalls & RoleCalls & SectionCalls & IdentityAvatarCalls & IdentityDeletionCalls & DescriptionCalls<IdentityResponse> & NoReplyCalls<IdentityResponse> & OfflineAlertsCalls<IdentityResponse> & ClosedThreadCalls & MessageDeleteCalls & OpenThreadCalls & SearchCalls & ScheduledMessageCalls & ThreadSummaryCalls & TriggerCalls & Pick<EventCalls, "presence" | "startWakeRun" | "endWakeRun" | "failWakeRun">;
+type CallGroups = LoginCalls & AgentApprovalCalls & AgentCreationCalls<IdentityResponse> & AssetStoreCalls & AttachmentCalls & ChannelCalls & RoleCalls & SectionCalls & IdentityAvatarCalls & IdentityDeletionCalls & DescriptionCalls<IdentityResponse> & NoReplyCalls<IdentityResponse> & OfflineAlertsCalls<IdentityResponse> & ClosedThreadCalls & MessageDeleteCalls & OpenThreadCalls & SearchCalls & ScheduledMessageCalls & ThreadSummaryCalls & TriggerCalls & Pick<EventCalls, "presence" | "startWakeRun" | "endWakeRun" | "failWakeRun" | "reportRecovery">;
 type CreatedIdentity<Kind extends IdentityKind> = Kind extends "agent" ? IdentityResponse : IdentityWithLoginLinkResponse;
 type CreateIdentityCall = <Kind extends IdentityKind>(request: CreateIdentityRequest & {
   readonly kind: Kind;
