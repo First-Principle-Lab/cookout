@@ -130,6 +130,16 @@ it.effect("asset store (disk): it lists files only, and fails as unavailable whe
   }).pipe(Effect.scoped, Effect.provide(nodeServices)),
 );
 
+it.effect("asset store (s3): a new bucket exists before anything is put in it, so it lists nothing", () =>
+  Effect.gen(function* listsNewBucket() {
+    const bucket = yield* freshS3Bucket;
+    const assets = yield* Effect.provide(Effect.service(AssetStore), s3AssetStore(bucket));
+    const held = yield* assets.list;
+
+    expect(held).toStrictEqual([]);
+  }).pipe(Effect.provide(secretsLive)),
+);
+
 it.effect("asset store (s3): it lists every object of a bucket that holds more than one answer can name", () =>
   Effect.gen(function* listsPastOnePage() {
     const bucket = yield* freshS3Bucket;
