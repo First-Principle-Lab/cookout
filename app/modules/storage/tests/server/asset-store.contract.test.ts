@@ -2,7 +2,7 @@ import { Array as Arr, Effect, FileSystem, Layer, Option, Order, Redacted, Strea
 import { AssetStore, diskAssetStore, s3AssetStore } from "../../../storage/server.ts";
 import type { ByteRange, StorageUnavailable } from "../../../storage/server.ts";
 import { HttpServer, HttpServerResponse } from "effect/http";
-import { assetStoreLayers, freshDatabasePath, freshS3Bucket } from "../../../testing/server.ts";
+import { assetStoreLayers, createS3Bucket, freshDatabasePath, freshS3Bucket } from "../../../testing/server.ts";
 import { expect, it } from "@effect/vitest";
 import { nodeHttpServer, serverUrl } from "../../../http/server.ts";
 import type { AttachmentId } from "../../../attachments/index.ts";
@@ -137,6 +137,17 @@ it.effect("asset store (s3): a new bucket exists before anything is put in it, s
     const held = yield* assets.list;
 
     expect(held).toStrictEqual([]);
+  }).pipe(Effect.provide(secretsLive)),
+);
+
+it.effect("asset store (s3): a test whose bucket can't be created fails saying why, not at its first upload", () =>
+  Effect.gen(function* refusesNewBucket() {
+    const bucket = yield* freshS3Bucket;
+    const refused = yield* Effect.flip(createS3Bucket({ ...bucket, secret: Redacted.make("not-the-secret") }));
+    const offline = yield* Effect.flip(createS3Bucket({ ...bucket, endpoint: UNREACHABLE }));
+
+    expect(refused.message).toBe("The S3 container could not create a test's bucket: it answered 403");
+    expect(offline.message).toMatch(/^The S3 container could not create a test's bucket: TypeError/u);
   }).pipe(Effect.provide(secretsLive)),
 );
 

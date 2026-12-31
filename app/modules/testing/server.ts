@@ -219,7 +219,7 @@ export {
   onPostgresDatabase,
   postgresRows,
 } from "./lib/server/postgres.ts";
-export { assetStoreLayers, freshS3Bucket, s3ServeSettings } from "./lib/server/s3.ts";
+export { assetStoreLayers, createS3Bucket, freshS3Bucket, s3ServeSettings } from "./lib/server/s3.ts";
 
 export {
   type BootedServer,

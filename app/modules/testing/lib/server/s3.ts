@@ -31,7 +31,7 @@ function notCreated(why: string): StorageUnavailable {
   return StorageUnavailable.make({ message: `The S3 container could not create a test's bucket: ${why}` });
 }
 
-function createBucket({
+function createS3Bucket({
   accessKey,
   bucket,
   endpoint,
@@ -58,7 +58,7 @@ const freshS3Bucket: Effect.Effect<S3Bucket, StorageUnavailable, Secrets> = Effe
   const bucket = yield* freshBucketName;
   const { accessKey, region, secret } = inject("s3");
   const settings = { accessKey, bucket, endpoint, region, secret: Redacted.make(secret) };
-  yield* createBucket(settings);
+  yield* createS3Bucket(settings);
   return settings;
 });
 
@@ -94,4 +94,4 @@ const assetStoreLayers: readonly AssetStoreLayer[] = [
   ...s3Layers(),
 ];
 
-export { assetStoreLayers, freshS3Bucket, s3ServeSettings };
+export { assetStoreLayers, createS3Bucket, freshS3Bucket, s3ServeSettings };
