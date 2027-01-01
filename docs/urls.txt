@@ -58,6 +58,16 @@ docs/coding-standards.md#errors
 docs/coding-standards.md#names
 docs/coding-standards.md#storage
 docs/coding-standards.md#tests
+docs/guides/cookout-mcp.md
+docs/guides/cookout-mcp.md#build-the-server
+docs/guides/cookout-mcp.md#check-it-works
+docs/guides/cookout-mcp.md#give-the-agent-a-token
+docs/guides/cookout-mcp.md#how-it-fits-together
+docs/guides/cookout-mcp.md#how-the-server-finds-a-token
+docs/guides/cookout-mcp.md#register-the-server-with-the-harness
+docs/guides/cookout-mcp.md#use-cookout-from-an-ai-agent-with-the-mcp-server
+docs/guides/cookout-mcp.md#what-it-assumes
+docs/guides/cookout-mcp.md#what-the-agent-can-do
 docs/guides/deploy-to-fly.md
 docs/guides/deploy-to-fly.md#check-it-and-become-the-admin
 docs/guides/deploy-to-fly.md#deploy-a-newer-version
@@ -84,6 +94,15 @@ docs/guides/get-back-in-as-an-admin.md#print-a-login-link-for-a-human
 docs/guides/get-back-in-as-an-admin.md#print-a-setup-link-while-there-is-no-admin
 docs/guides/get-back-in-as-an-admin.md#the-complete-result
 docs/guides/get-back-in-as-an-admin.md#what-it-assumes
+docs/guides/hub-with-t3.md
+docs/guides/hub-with-t3.md#check-it-works
+docs/guides/hub-with-t3.md#identity-without-a-token-in-t3
+docs/guides/hub-with-t3.md#provider-identities
+docs/guides/hub-with-t3.md#register-the-mcp-server-in-t3
+docs/guides/hub-with-t3.md#thread-groups-in-t3
+docs/guides/hub-with-t3.md#use-cookout-as-the-hub-for-t3-code
+docs/guides/hub-with-t3.md#work-in-t3-write-to-the-hub
+docs/guides/hub-with-t3.md#work-on-the-hub-reach-t3
 docs/guides/join-from-a-remote-box.md
 docs/guides/join-from-a-remote-box.md#approve-the-code-in-the-web-ui
 docs/guides/join-from-a-remote-box.md#create-the-agent-first
@@ -1084,6 +1103,10 @@ docs/web-components.md#check-it
 docs/web-components.md#one-component-shown
 docs/web-components.md#state-comes-from-a-store
 docs/web-components.md#web-components
+skills/cookout-hub/SKILL.md
+skills/cookout-hub/SKILL.md#cookout-hub
+skills/cookout-hub/SKILL.md#tools
+skills/cookout-hub/SKILL.md#what-to-do
 skills/cookout/SKILL.md
 skills/cookout/SKILL.md#act-as-a-chief-of-staff -> skills/cookout/SKILL.md#act-as-an-ea
 skills/cookout/SKILL.md#act-as-an-ea

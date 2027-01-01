@@ -2,3 +2,5 @@ packages:
   # The root is listed so Changesets sees @ai-hero/cookout as a workspace package (ADR 0050).
   - "."
   - "packages/*"
+  # Standalone npm package with its own lockfile: kept out of the pnpm workspace on purpose.
+  - "!packages/cookout-mcp"
