@@ -155,14 +155,23 @@ export const identitySessionsPath = "/v1/identities/:name/sessions";
 /** `DELETE /v1/identities/:name/sessions/:id` (the person or an admin): revokes one of that person's sessions. */
 export const identitySessionPath = "/v1/identities/:name/sessions/:id";
 
-export {
-  loginLinkNotFound,
-  loginLinkPath,
-  loginLinkSeconds,
-  loginLinkWebPath,
-  redeemLoginLinkPath,
-  showLoginLinkPath,
-} from "./login-links.ts";
+/** How long a login link lasts before it is gone, used or not: 15 minutes (#912). */
+export const loginLinkSeconds = 900;
+
+/** `POST /v1/identities/:name/login-link` (an admin, or the person): a one-time login link for them, answered once. */
+export const loginLinkPath = "/v1/identities/:name/login-link";
+
+/** `POST /v1/login-links/redeem` (no token): logs in by a link's secret; 404 `login_link_not_found` once it is gone. */
+export const redeemLoginLinkPath = "/v1/login-links/redeem";
+
+/** `POST /v1/login-links/show` (no token): who a link logs in, unused; a `POST`, so no URL holds the secret. */
+export const showLoginLinkPath = "/v1/login-links/show";
+
+/** The web UI's path a login link opens, before its secret: `<board>/#/login-link/<secret>`. */
+export const loginLinkWebPath = "/#/login-link/";
+
+/** The refusal code for a login link that was used, expired or never made. */
+export const loginLinkNotFound = "login_link_not_found";
 
 /**
  * `GET /v1/sessions/log-out-everywhere` (a human) previews, and `POST` does, Log out everywhere: every credential in
@@ -247,10 +256,7 @@ export interface LoginCalls {
    * the session cookie. A used, expired or unknown link is 404 `login_link_not_found`.
    */
   readonly redeemLoginLink: (secret: Token) => Promise<IdentityResponse>;
-  /**
-   * `POST /v1/login-links/show` (no token): the person a login link's secret would log in, without using the link up. A
-   * used, expired or unknown link is 404 `login_link_not_found`.
-   */
+  /** `POST /v1/login-links/show` (no token): the person a login link would log in, without using the link up. */
   readonly showLoginLink: (secret: Token) => Promise<IdentityResponse>;
   /** `GET /v1/sessions/log-out-everywhere` (a human): what Log out everywhere would end, by kind, ending nothing. */
   readonly previewLogOutEverywhere: () => Promise<LogOutEverywherePreview>;
