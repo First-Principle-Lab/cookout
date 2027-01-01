@@ -45,6 +45,7 @@ interface NewAgent {
 }
 
 interface NewPerson {
+  readonly admin: boolean;
   readonly name: string;
   readonly displayName: string;
 }
@@ -242,9 +243,10 @@ function createIdentityCalls(options: IdentityCallsOptions): IdentityCalls {
       put(identity);
       return identity.name;
     },
-    createPerson: async ({ displayName, name }) => {
+    createPerson: async ({ admin, displayName, name }) => {
       const { identity, loginLink } = await client.createIdentity({
         ...displayNameSent(displayName),
+        admin,
         kind: "human",
         name,
       });

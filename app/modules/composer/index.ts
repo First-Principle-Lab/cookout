@@ -157,7 +157,7 @@ function identitiesOf({ adminChanges, deletion, list, readers }: IdentitiesMakin
   }
   return {
     ...adminChanges,
-    ...ownerPowersOf({ list, setAdmin: adminChanges.setAdmin }),
+    ...ownerPowersOf(list),
     deletion,
     snapshot: list.identities,
     subscribe: selectedStore({ snapshot: shownNow, subscribe: readers.add }).subscribe,

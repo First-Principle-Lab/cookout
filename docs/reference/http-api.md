@@ -69,7 +69,7 @@ Creates a Human or an Agent.
 
 Who may: an Admin creates either kind for anyone. A Human who isn't an Admin creates only an Agent it owns. An Agent creates only an Agent owned by its own Owner, recorded as `broughtInBy` it.
 
-Body: `{ kind, name, displayName?, description?, owner? }`. `kind` is `human` or `agent`. `name` is 1-64 lowercase letters, digits or `-`, or two such parts joined by one `/`; a Human's has no `/`, and a namespaced name belongs only to an Agent owned by the Human named before its `/`. `displayName` is 1-80 characters and a new Agent needs one. `description` is 1-500 characters, for an Agent only. `owner` names a Human, for an Agent only, and defaults to the caller (or, for an Agent caller, its Owner).
+Body: `{ kind, name, admin?, displayName?, description?, owner? }`. `kind` is `human` or `agent`. `admin: true` creates a Human as an Admin, in this one request; left out, it is `false`, and for an Agent `true` is refused with 400 `invalid_request`. `name` is 1-64 lowercase letters, digits or `-`, or two such parts joined by one `/`; a Human's has no `/`, and a namespaced name belongs only to an Agent owned by the Human named before its `/`. `displayName` is 1-80 characters and a new Agent needs one. `description` is 1-500 characters, for an Agent only. `owner` names a Human, for an Agent only, and defaults to the caller (or, for an Agent caller, its Owner).
 
 Answer: 201. `{ identity }` for an Agent, with no secret. For a Human, `{ identity, loginLink: { link, expiresAt } }`, a one-time login link for that person.
 
