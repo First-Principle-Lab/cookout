@@ -511,6 +511,18 @@ Answer: `{ identity }`, with the `cookout_session` cookie set.
 
 Refusals: 404 [`login_link_not_found`](refusals.md#login_link_not_found) when the link was used, expired or never existed.
 
+### `POST /v1/login-links/show`
+
+Shows the person a one-time login link would log in, without using the link up. The web UI asks it before a link opened in a logged-in browser switches people. It is limited per client address.
+
+Who may: no token; the link's secret is the credential.
+
+Body: `{ secret }`, the part of the link after `#/login-link/`. It is a `POST` so the secret stays out of the URL.
+
+Answer: `{ identity }`, with no cookie set.
+
+Refusals: 404 [`login_link_not_found`](refusals.md#login_link_not_found) when the link was used, expired or never existed.
+
 ### `POST /v1/setup-links/redeem`
 
 Redeems the Setup link: it creates the first Admin, already logged in. It is limited per client address.

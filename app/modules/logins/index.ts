@@ -155,25 +155,14 @@ export const identitySessionsPath = "/v1/identities/:name/sessions";
 /** `DELETE /v1/identities/:name/sessions/:id` (the person or an admin): revokes one of that person's sessions. */
 export const identitySessionPath = "/v1/identities/:name/sessions/:id";
 
-/** How long a login link lasts before it is gone, used or not: 15 minutes (#912). */
-export const loginLinkSeconds = 900;
-/**
- * `POST /v1/identities/:name/login-link` (an admin; 403 `admin_only` otherwise): a one-time login link for the person
- * named, answered once. An agent is 403 `human_only`; an unknown name is 404 `identity_not_found`.
- */
-export const loginLinkPath = "/v1/identities/:name/login-link";
-
-/**
- * `POST /v1/login-links/redeem` (no token): redeems a login link's secret, setting the session cookie and answering its
- * person. A used, expired or unknown link is 404 `login_link_not_found`.
- */
-export const redeemLoginLinkPath = "/v1/login-links/redeem";
-
-/** The web UI's path a login link opens, before its secret: `<board>/#/login-link/<secret>`. */
-export const loginLinkWebPath = "/#/login-link/";
-
-/** The refusal code for a login link that was used, expired or never made. */
-export const loginLinkNotFound = "login_link_not_found";
+export {
+  loginLinkNotFound,
+  loginLinkPath,
+  loginLinkSeconds,
+  loginLinkWebPath,
+  redeemLoginLinkPath,
+  showLoginLinkPath,
+} from "./login-links.ts";
 
 /**
  * `GET /v1/sessions/log-out-everywhere` (a human) previews, and `POST` does, Log out everywhere: every credential in
@@ -258,6 +247,11 @@ export interface LoginCalls {
    * the session cookie. A used, expired or unknown link is 404 `login_link_not_found`.
    */
   readonly redeemLoginLink: (secret: Token) => Promise<IdentityResponse>;
+  /**
+   * `POST /v1/login-links/show` (no token): the person a login link's secret would log in, without using the link up. A
+   * used, expired or unknown link is 404 `login_link_not_found`.
+   */
+  readonly showLoginLink: (secret: Token) => Promise<IdentityResponse>;
   /** `GET /v1/sessions/log-out-everywhere` (a human): what Log out everywhere would end, by kind, ending nothing. */
   readonly previewLogOutEverywhere: () => Promise<LogOutEverywherePreview>;
   /**

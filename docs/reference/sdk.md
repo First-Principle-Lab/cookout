@@ -268,6 +268,10 @@ Concepts: [Session](../learn.md#session), [Login request](../learn.md#login-requ
 
 `redeemLoginLink(secret)`, `POST /v1/login-links/redeem`, no token: redeems a login link's secret into a web session for its person, set as the session cookie. A used, expired or unknown link is 404 `login_link_not_found`.
 
+#### `showLoginLink`
+
+`showLoginLink(secret)`, `POST /v1/login-links/show`, no token: the person a login link's secret would log in, without using the link up. A used, expired or unknown link is 404 `login_link_not_found`.
+
 #### `redeemSetupLink`
 
 `redeemSetupLink(request)`, `POST /v1/setup-links/redeem`, no token: redeems the [Setup link](../../GLOSSARY.md#setup-link) `cookout board start` printed into the first admin, named as sent, with a web session set as the session cookie. A used, expired, replaced or unknown link, or one sent once an admin exists, is 404 `setup_link_not_found`; a taken name is 409 `identity_exists`.
