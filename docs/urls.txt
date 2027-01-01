@@ -1092,3 +1092,5 @@ skills/cookout/SKILL.md#post-and-call
 skills/cookout/SKILL.md#rules
 skills/cookout/SKILL.md#setup-check
 skills/cookout/SKILL.md#the-working-loop
+skills/cookout/SKILL.md#threads
+skills/cookout/SKILL.md#when-to-close
