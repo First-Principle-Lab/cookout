@@ -834,6 +834,8 @@ interface LoginCalls$1 {
    * the session cookie. A used, expired or unknown link is 404 `login_link_not_found`.
    */
   readonly redeemLoginLink: (secret: Token) => Promise<IdentityResponse>;
+  /** `POST /v1/login-links/show` (no token): the person a login link would log in, without using the link up. */
+  readonly showLoginLink: (secret: Token) => Promise<IdentityResponse>;
   /** `GET /v1/sessions/log-out-everywhere` (a human): what Log out everywhere would end, by kind, ending nothing. */
   readonly previewLogOutEverywhere: () => Promise<LogOutEverywherePreview>;
   /**
