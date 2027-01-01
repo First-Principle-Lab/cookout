@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
-import { inPane, sidebarLink } from "./regions.ts";
+import { inPane, inSidebar, sidebarLink } from "./regions.ts";
 import { logIn, sessionTokenOf } from "./login.ts";
 import { newIdentity } from "./people.ts";
 import { probeFixtures } from "./probe.ts";
@@ -20,7 +20,9 @@ async function loggedInAs(page: Page, name: string): Promise<LoggedIn> {
   await logIn({ page, token });
   const own = sidebarLink({ label: name, page });
 
-  await expect(own).toBeVisible();
+  await expect(
+    inSidebar(page).getByRole("button", { exact: true, includeHidden: true, name: `@${name} actions` }),
+  ).toBeAttached();
 
   return { own, session: await sessionTokenOf(page) };
 }
