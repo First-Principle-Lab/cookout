@@ -148,7 +148,6 @@ const KEYS = [
   { action: "viewProfile", chord: "Enter", does: "View profile", scope: "person" },
   { action: "messagePerson", chord: "m", does: "Message them, where there's a message box", scope: "person" },
   { action: "copyName", chord: "c", does: "Copy their name", scope: "person" },
-  { action: "logOut", chord: "Delete", does: "Log out, on your own name in the sidebar", scope: "person" },
   { action: "nextPerson", chord: "ArrowDown", does: "Next person", scope: "people list" },
   { action: "previousPerson", chord: "ArrowUp", does: "Previous person", scope: "people list" },
   { action: "firstPerson", chord: "Home", does: "First person", scope: "people list" },

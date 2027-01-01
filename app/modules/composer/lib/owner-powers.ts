@@ -1,4 +1,3 @@
-import type { AdminChanges } from "./admin-change.ts";
 import type { AgentCreation } from "./agent-creation.ts";
 import type { AgentKeys } from "./agent-keys.ts";
 import type { IdentityActions } from "./identity-actions.ts";
@@ -52,12 +51,7 @@ function personSessionList(list: IdentityList, name: IdentityName): SessionList 
   });
 }
 
-interface OwnerPowersOptions {
-  readonly list: IdentityList;
-  readonly setAdmin: AdminChanges["setAdmin"];
-}
-
-function ownerPowersOf({ list, setAdmin }: OwnerPowersOptions): OwnerPowers {
+function ownerPowersOf(list: IdentityList): OwnerPowers {
   const stores = new Map<string, IdentityActions>();
   const sessionLists = new Map<string, SessionList>();
   function sessionList(name: IdentityName): SessionList {
@@ -80,7 +74,7 @@ function ownerPowersOf({ list, setAdmin }: OwnerPowersOptions): OwnerPowers {
     actions,
     creation: createAgentCreation({ list }),
     keys,
-    personCreation: createPersonCreation({ actions, list, setAdmin }),
+    personCreation: createPersonCreation({ actions, list }),
     sessionList,
   };
 }

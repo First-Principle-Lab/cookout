@@ -1,5 +1,4 @@
 import type { IdentityName, Refusal } from "../../sdk/index.ts";
-import type { AdminChanges } from "./admin-change.ts";
 import type { IdentityActions } from "./identity-actions.ts";
 import type { IdentityList } from "./identity-list.ts";
 import { listenersOf } from "./listeners.ts";
@@ -29,7 +28,6 @@ interface PersonCreation {
 interface PersonCreationOptions {
   readonly actions: (name: IdentityName) => Pick<IdentityActions, "showLoginLink">;
   readonly list: IdentityList;
-  readonly setAdmin: AdminChanges["setAdmin"];
 }
 
 interface Sending {
@@ -40,13 +38,13 @@ interface Sending {
 
 const EMPTY: PersonCreationSnapshot = { add: { status: "idle" }, admin: false, displayName: "", name: "", open: false };
 
-type Named = Pick<PersonCreationSnapshot, "displayName" | "name">;
+type Person = Pick<PersonCreationSnapshot, "admin" | "displayName" | "name">;
 
-function personOf({ displayName, name }: Named): Named {
-  return { displayName: displayName.trim(), name: name.trim() };
+function personOf({ admin, displayName, name }: Person): Person {
+  return { admin, displayName: displayName.trim(), name: name.trim() };
 }
 
-function createPersonCreation({ actions, list, setAdmin }: PersonCreationOptions): PersonCreation {
+function createPersonCreation({ actions, list }: PersonCreationOptions): PersonCreation {
   const listeners = listenersOf(list.show);
   let current = EMPTY;
   let queue = Promise.resolve();
@@ -60,9 +58,6 @@ function createPersonCreation({ actions, list, setAdmin }: PersonCreationOptions
     await previous;
     try {
       const { loginLink, name } = await list.calls.createPerson(personOf(asked));
-      if (asked.admin) {
-        setAdmin(name, true);
-      }
       actions(name).showLoginLink(loginLink);
       publish(EMPTY);
       added(name);

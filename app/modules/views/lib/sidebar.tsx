@@ -47,7 +47,7 @@ export function SidebarView(props: SidebarProps): ReactNode {
         />
       </SidebarBody>
       <SidebarFooter>
-        <SidebarSettings identity={props.identity} keymap={props.keymap} onLogOut={handleLogOut} route={props.route} />
+        <SidebarSettings identity={props.identity} onLogOut={handleLogOut} route={props.route} />
       </SidebarFooter>
     </Sidebar>
   );

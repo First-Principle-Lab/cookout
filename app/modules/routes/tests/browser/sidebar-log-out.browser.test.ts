@@ -55,9 +55,13 @@ test("Shift+F10 on your own name in the sidebar opens its menu, whose Log out en
   await sessionEnded(page, session);
 });
 
-test("Delete on your own name in the sidebar logs out", async ({ page }) => {
-  const { own, session } = await loggedInAs(page, unique("browser-log-out-key"));
+test("Delete on your own name in the sidebar does nothing, and its menu still opens", async ({ page }) => {
+  const name = unique("browser-log-out-key");
+  const { own, session } = await loggedInAs(page, name);
+  const menu = page.getByRole("menu", { exact: true, name: `@${name} actions` });
   await own.focus();
   await page.keyboard.press("Delete");
-  await sessionEnded(page, session);
+  await walk({ page, steps: [{ focused: choice(menu, "View profile"), keys: "Shift+F10" }] });
+
+  await expect(testClient({ token: session }).whoami()).resolves.toMatchObject({ identity: { name } });
 });

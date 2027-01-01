@@ -1,6 +1,6 @@
 import { chose, pressed } from "./menus.ts";
 import { expect, it, onTestFinished } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { inSidebar } from "./regions.ts";
 import { newIdentity } from "./identities.ts";
 import { openAt } from "./render.tsx";
@@ -43,7 +43,7 @@ it("the menu on your own name in the sidebar has Log out, which logs out with no
   await chose("Log out");
   await loginShown();
 
-  expect(items).toBe("View profileEnterCopy namecLog outDelete");
+  expect(items).toBe("View profileEnterCopy namecLog out");
   expect([calls(), screen.queryByRole("alertdialog")]).toStrictEqual([["log out"], null]);
 });
 
@@ -58,20 +58,14 @@ it("its actions button opens the same menu", { timeout: 5000 }, async () => {
   expect(calls()).toStrictEqual(["log out"]);
 });
 
-it("delete on your own name logs out, and on another sidebar link does nothing", { timeout: 5000 }, async () => {
+it("delete on your own name does nothing, and the menu's Log out shows no key", { timeout: 5000 }, async () => {
   expect.hasAssertions();
 
   const { calls, link } = await ownName("web-log-out-key");
-  const settings = inSidebar().getByRole("link", { name: "Settings" });
-  settings.focus();
-  fireEvent.keyDown(settings, { key: "Delete" });
-  const before = calls();
   link.focus();
-  fireEvent.keyDown(link, { key: "Delete" });
+  const unhandled = fireEvent.keyDown(link, { key: "Delete" });
+  fireEvent.contextMenu(link);
+  const item = await screen.findByRole("menuitem", { name: "Log out" });
 
-  await waitFor(() => {
-    expect([before, calls()]).toStrictEqual([[], ["log out"]]);
-  });
-
-  await loginShown();
+  expect([unhandled, calls(), item.getAttribute("aria-keyshortcuts")]).toStrictEqual([true, [], null]);
 });

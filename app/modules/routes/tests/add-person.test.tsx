@@ -19,6 +19,26 @@ async function adminOf(name: string): Promise<CookoutClient> {
   return client;
 }
 
+interface MakingCounted {
+  readonly client: CookoutClient;
+  readonly made: () => readonly string[];
+}
+
+function makeAdminCounted(client: CookoutClient): MakingCounted {
+  const made: string[] = [];
+  return {
+    client: {
+      ...client,
+      makeAdmin: async (name) => {
+        made.push(name);
+        const answer = await client.makeAdmin(name);
+        return answer;
+      },
+    },
+    made: () => [...made],
+  };
+}
+
 interface Filling {
   readonly name: string;
   readonly displayName: string;
@@ -61,20 +81,21 @@ it("an admin adds a person, whose login link shows once on their profile and log
   expect(identity).toMatchObject({ admin: false, displayName: "Ada L", kind: "human", name: "web-add-ada" });
 });
 
-it("with Admin ticked the new person is an admin, and with no display name has none", { timeout: 5000 }, async () => {
+it("with Admin ticked one request creates the person as an admin, and with no display name they have none", {
+  timeout: 5000,
+}, async () => {
   expect.hasAssertions();
 
-  await openPeople(await adminOf("web-add-admin-viewer"));
+  const { client, made } = makeAdminCounted(await adminOf("web-add-admin-viewer"));
+  await openPeople(client);
   await personAdded({ admin: true, displayName: "", name: "web-add-admin-new" });
   await linkShown();
+  const { identities } = await adminClient().listIdentities();
+  const added = identities.find((each) => each.name === "web-add-admin-new");
 
-  await waitFor(async () => {
-    const { identities } = await adminClient().listIdentities();
-    const added = identities.find((each) => each.name === "web-add-admin-new");
-
-    expect(added).toMatchObject({ admin: true, kind: "human" });
-    expect(added).not.toHaveProperty("displayName");
-  });
+  expect(made()).toStrictEqual([]);
+  expect(added).toMatchObject({ admin: true, kind: "human" });
+  expect(added).not.toHaveProperty("displayName");
 });
 
 it("a taken name is refused in the form, with the server's message and what was typed", { timeout: 5000 }, async () => {
