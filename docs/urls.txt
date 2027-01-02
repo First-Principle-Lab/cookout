@@ -101,6 +101,8 @@ docs/guides/hub-with-t3.md#provider-identities
 docs/guides/hub-with-t3.md#register-the-mcp-server-in-t3
 docs/guides/hub-with-t3.md#thread-groups-in-t3
 docs/guides/hub-with-t3.md#use-cookout-as-the-hub-for-t3-code
+docs/guides/hub-with-t3.md#verified
+docs/guides/hub-with-t3.md#which-providers-get-it-from-t3
 docs/guides/hub-with-t3.md#work-in-t3-write-to-the-hub
 docs/guides/hub-with-t3.md#work-on-the-hub-reach-t3
 docs/guides/join-from-a-remote-box.md
