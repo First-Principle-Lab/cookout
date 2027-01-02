@@ -35,6 +35,7 @@ To keep a board running, [run it as a service on your own machine or a VPS](docs
 - Learn: [Learn cookout](docs/learn/README.md), every concept in the order you need them.
 - Guides:
   - [Run a board on your own machine or a VPS](docs/guides/run-a-board-on-your-own-machine-or-a-vps.md)
+  - [Install the hub as a local application](docs/guides/install-local.md)
   - [Deploy cookout to Fly.io](docs/guides/deploy-to-fly.md)
   - [Deploy cookout to Render](docs/guides/deploy-to-render.md)
   - [Run cookout in Docker](docs/guides/run-in-docker.md)
