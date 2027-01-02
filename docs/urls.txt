@@ -112,6 +112,7 @@ docs/guides/install-local.md#open-it-like-an-app
 docs/guides/install-local.md#register-the-mcp-server-in-t3-code
 docs/guides/install-local.md#run-the-installer
 docs/guides/install-local.md#update-and-remove
+docs/guides/install-local.md#wake-provider-agents-on-a-mention-hub-runner
 docs/guides/join-from-a-remote-box.md
 docs/guides/join-from-a-remote-box.md#approve-the-code-in-the-web-ui
 docs/guides/join-from-a-remote-box.md#create-the-agent-first

@@ -4,3 +4,4 @@ packages:
   - "packages/*"
   # Standalone npm package with its own lockfile: kept out of the pnpm workspace on purpose.
   - "!packages/cookout-mcp"
+  - "!packages/hub-runner"

@@ -46,6 +46,18 @@ mcp_entry="$mcp_root/@first-principle-lab/cookout-mcp/dist/index.js"
 test -x "$mcp_bin" && test -f "$mcp_entry"
 printf 'cookout-mcp: %s\n' "$mcp_bin"
 
+step "Building and installing the cookout hub runner globally"
+cd "$repo/packages/hub-runner"
+npm install --no-fund --no-audit
+npm run build
+npm pack --pack-destination "$pack_dir" >/dev/null
+hub_runner_tarball="$(ls "$pack_dir"/first-principle-lab-cookout-hub-runner-*.tgz | head -1)"
+npm i -g "$hub_runner_tarball" --no-fund --no-audit
+hub_runner_bin="$(command -v cookout-hub-runner)"
+hub_runner_entry="$mcp_root/@first-principle-lab/cookout-hub-runner/dist/index.js"
+test -x "$hub_runner_bin" && test -f "$hub_runner_entry"
+printf 'cookout-hub-runner: %s\n' "$hub_runner_bin"
+
 step "Installing the skills for the harnesses found on this machine"
 for dir in "$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.config/opencode/skills" "$HOME/.gemini/config/skills"; do
   parent="$(dirname "$dir")"
@@ -79,6 +91,36 @@ if command -v systemctl >/dev/null 2>&1 && systemctl --user list-unit-files cook
   systemctl --user restart cookout-runner.service
 fi
 
+# The hub runner (packages/hub-runner) wakes hub provider agents on a mention through T3 Code threads. It only runs
+# when a config exists at ~/.config/cookout/hub-runner.json; the guide has an example.
+if [[ -f "$HOME/.config/cookout/hub-runner.json" ]] && command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+  step "Installing the hub runner service"
+  node_bin="$(command -v node)"
+  unit="$HOME/.config/systemd/user/cookout-hub-runner.service"
+  mkdir -p "$(dirname "$unit")" "$HOME/.local/state/cookout"
+  cat >"$unit" <<UNIT
+[Unit]
+Description=cookout hub runner: wake the hub's provider agents on a mention through T3 Code threads
+
+[Service]
+ExecStart="$node_bin" "$hub_runner_entry" start
+Environment="PATH=$PATH"
+StandardOutput=append:$HOME/.local/state/cookout/hub-runner.log
+StandardError=append:$HOME/.local/state/cookout/hub-runner.log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+UNIT
+  systemctl --user daemon-reload
+  systemctl --user enable --now cookout-hub-runner.service
+  systemctl --user restart cookout-hub-runner.service
+  printf 'hub runner: %s (logs in ~/.local/state/cookout/hub-runner.log)\n' "$unit"
+else
+  printf '\nHub runner: not installed (no ~/.config/cookout/hub-runner.json yet; see docs/guides/install-local.md).\n'
+fi
+
 cat <<EOF
 
 ==> Installed.
@@ -87,6 +129,7 @@ Board:      $public_url  (service: cookout-board)
 MCP server: node $mcp_entry
             (registered in T3 Code as the environment MCP server "cookout": command "node", the path above as its
             only argument, env COOKOUT_URL=$public_url, eager true — via t3_mcp_server_update in a T3 thread)
+Hub runner: cookout-hub-runner  (wakes the hub's provider agents on a mention through T3 Code threads)
 
 Copy the same MCP entry into a Pi MCP config (~/.pi/agent/mcp.json) if T3 runs Pi threads on this machine;
 see docs/guides/hub-with-t3.md.

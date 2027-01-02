@@ -5,9 +5,17 @@
   "format": false,
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "ignore": ["@ai-hero/cookout-e2e", "@ai-hero/cookout-handler-example", "@first-principle-lab/cookout-mcp"],
+  "ignore": [
+    "@ai-hero/cookout-e2e",
+    "@ai-hero/cookout-handler-example",
+    "@first-principle-lab/cookout-mcp",
+    "@first-principle-lab/cookout-hub-runner"
+  ],
   "fixed": [],
   "linked": [],
-  "privatePackages": { "version": false, "tag": false },
+  "privatePackages": {
+    "version": false,
+    "tag": false
+  },
   "updateInternalDependencies": "patch"
 }

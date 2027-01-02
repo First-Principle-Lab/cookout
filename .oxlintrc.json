@@ -47,7 +47,9 @@
     "lint/fixers/**",
     "lint/fixers-run/**",
     "app/modules/sdk/lib/generated/**",
-    "coverage/**"
+    "coverage/**",
+    "packages/cookout-mcp/**",
+    "packages/hub-runner/**"
   ],
   "rules": {
     "local/no-comments": "error",
